@@ -1,0 +1,1405 @@
+[
+  {
+    "test_id": "R5.01",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-501",
+      "question": "Is Ojaswi Thatte (23B0811) eligible for the Mistvale Pumps Hydraulics Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D2",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - Final eligibility, Kymora Cloud DevOps Engineer: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D4",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D5",
+          "text": "Cultural Committee: annual fest auditions begin next Monday."
+        },
+        {
+          "id": "D6",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday morning."
+        },
+        {
+          "id": "D7",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar transcript, Trisha Ojha (23B0886): CGPA 9.36."
+        },
+        {
+          "id": "D9",
+          "text": "Exam Cell marks register, Manasi Lal (23B0651): Class 12 75.0%."
+        },
+        {
+          "id": "D10",
+          "text": "Attendance Office, Komal Naik (23B0672): overall attendance 71%."
+        },
+        {
+          "id": "D11",
+          "text": "Attendance Office, Qadir Dutta (23B0584): overall attendance 91%."
+        },
+        {
+          "id": "D12",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D13",
+          "text": "Attendance Office, Esha Tiwari (23B0452): overall attendance 77%."
+        },
+        {
+          "id": "D14",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D15",
+          "text": "Registrar transcript, Ojaswi Thatte (23B0811): CGPA 7,2."
+        },
+        {
+          "id": "D16",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        },
+        {
+          "id": "D17",
+          "text": "Registrar transcript, Vandana Yadav (23B0973): CGPA 7.56."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell marks register, Lalit Agarwal (23B0802): Class 12 82.1%."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D20",
+          "text": "Exam Cell marks register, Ojas Mishra (23B0887): Class 12 55.8%."
+        },
+        {
+          "id": "D21",
+          "text": "Registrar transcript, Komal Mishra (23B0437): CGPA 5.58."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final eligibility, Mistvale Pumps Hydraulics Engineer (4 Aug 2026): CGPA at least 7.0."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar transcript, Ojaswi Thatté (23B0818): CGPA 6,4."
+        },
+        {
+          "id": "D24",
+          "text": "Attendance Office, Zoya Sethi (23B0982): overall attendance 85%."
+        },
+        {
+          "id": "D25",
+          "text": "Registrar transcript, Sameer Wadhwa (23B0659): CGPA 6.00."
+        },
+        {
+          "id": "D26",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D27",
+          "text": "Exam Cell marks register, Gayatri Wadhwa (23B0826): Class 12 72.7%."
+        },
+        {
+          "id": "D28",
+          "text": "Sports Council: badminton court bookings open on Monday."
+        },
+        {
+          "id": "D29",
+          "text": "Exam Cell marks register, Deepak Jain (23B0938): Class 12 84.3%."
+        },
+        {
+          "id": "D30",
+          "text": "Attendance Office, Jatin Bhatnagar (23B0719): overall attendance 80%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D15",
+        "D22"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "'7,2' is a comma decimal meaning 7.2, which is at least 7.0."
+  },
+  {
+    "test_id": "R5.02",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-502",
+      "question": "Is Kavin Arumugam eligible for the Nightfern Insurance Claims Associate drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Estate Office: the parking lot near Gate 2 will be resurfaced on Saturday."
+        },
+        {
+          "id": "D2",
+          "text": "Exam Cell marks register, Pallavi Kohli: Class 12 88.7%."
+        },
+        {
+          "id": "D3",
+          "text": "Exam Cell record, Qadir Yadav: active backlogs 0."
+        },
+        {
+          "id": "D4",
+          "text": "Attendance Office, Zoya Chopra: overall attendance 67%."
+        },
+        {
+          "id": "D5",
+          "text": "Registrar transcript, Indu Sethi: CGPA 8.01."
+        },
+        {
+          "id": "D6",
+          "text": "Chat (hostel group): 'Who borrowed my calculator? Please return it.'"
+        },
+        {
+          "id": "D7",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Final eligibility, Calyxon Data Data Engineer: CGPA at least 7.0, no active backlogs."
+        },
+        {
+          "id": "D9",
+          "text": "Attendance Office, Jatin Verma: overall attendance 82%."
+        },
+        {
+          "id": "D10",
+          "text": "IT Services: campus Wi-Fi maintenance on Saturday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D11",
+          "text": "Central Library: the library stays open until 11 PM during exam week."
+        },
+        {
+          "id": "D12",
+          "text": "Attendance Office, Ojas Sethi: overall attendance 87%."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell record, Chitra Zaveri: active backlogs 2."
+        },
+        {
+          "id": "D14",
+          "text": "Sports Council: badminton court bookings open on Monday."
+        },
+        {
+          "id": "D15",
+          "text": "Registrar transcript, Indu Lal: CGPA 7.25."
+        },
+        {
+          "id": "D16",
+          "text": "Attendance Office, Esha Wadhwa: overall attendance 68%."
+        },
+        {
+          "id": "D17",
+          "text": "Cultural Committee: annual fest auditions begin next Monday."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell marks register, Bhavesh Prasad: Class 12 84.6%."
+        },
+        {
+          "id": "D19",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D20",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D21",
+          "text": "Attendance Office, Kavin Arumugam: overall attendance 74.99%."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final criteria, Nightfern Insurance Claims Associate (5 Aug 2026): overall attendance at least 75%."
+        },
+        {
+          "id": "D23",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Drive schedule: Nethwick Ports Logistics Analyst online test on 30 Aug 2026, Lab 4."
+        },
+        {
+          "id": "D25",
+          "text": "Estate Office: the north canteen is closed for repairs until Friday."
+        },
+        {
+          "id": "D26",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Final eligibility, Fernlow Analytics BI Analyst: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D28",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D29",
+          "text": "Chat (batch group): 'Is anyone going to the canteen? I'm starving.'"
+        },
+        {
+          "id": "D30",
+          "text": "Exam Cell marks register, Manasi Sethi: Class 12 88.6%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D21",
+        "D22"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "74.99% is below 75%. It must not be rounded up."
+  },
+  {
+    "test_id": "R5.03",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-503",
+      "question": "Is Rutvik Pawaskar (23B0823) eligible for the Oakmere Logistics Operations Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Attendance Office, Naveen Lal (23B0842): overall attendance 79%."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final eligibility, Dunvara Capital Investment Analyst: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D3",
+          "text": "Exam Cell marks register, Trisha Zaveri (23B0662): Class 12 65.7%."
+        },
+        {
+          "id": "D4",
+          "text": "Exam Cell marks register, Yash Verma (23B0583): Class 12 60.4%."
+        },
+        {
+          "id": "D5",
+          "text": "Attendance Office, Esha Kohli (23B0801): overall attendance 93%."
+        },
+        {
+          "id": "D6",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D7",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office, Rashmi Wadhwa (23B0907): overall attendance 92%."
+        },
+        {
+          "id": "D9",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday morning."
+        },
+        {
+          "id": "D10",
+          "text": "Attendance Office, Trisha Rawat (23B0946): overall attendance 88%."
+        },
+        {
+          "id": "D11",
+          "text": "Exam Cell record, Lalit Naik (23B0890): active backlogs 0."
+        },
+        {
+          "id": "D12",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        },
+        {
+          "id": "D13",
+          "text": "Registrar transcript, Indu Rawat (23B0954): CGPA 6.82."
+        },
+        {
+          "id": "D14",
+          "text": "Attendance Office, Rashmi Tiwari (23B0831): overall attendance 77%."
+        },
+        {
+          "id": "D15",
+          "text": "Registrar transcript, Zoya Rawat (23B0505): CGPA 8.53."
+        },
+        {
+          "id": "D16",
+          "text": "IT Services: campus Wi-Fi maintenance on Saturday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D17",
+          "text": "Registrar transcript, Gayatri Naik (23B0750): CGPA 8.65."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell aggregate statement, Rutvik Pawaskar (23B0832): graduation aggregate 71%."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Aldenmoor Tech Software Engineer: CGPA at least 7.0, no active backlogs."
+        },
+        {
+          "id": "D20",
+          "text": "Registrar transcript, Faisal Ganguly (23B0937): CGPA 6.64."
+        },
+        {
+          "id": "D21",
+          "text": "Placement Office - Drive schedule: Lorivane Travel Ops Associate online test on 26 Aug 2026, Lab 1."
+        },
+        {
+          "id": "D22",
+          "text": "Exam Cell record, Faisal Naik (23B0693): active backlogs 1."
+        },
+        {
+          "id": "D23",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D24",
+          "text": "Registrar transcript, Rutvik Pawaskar (23B0823): CGPA 7.40."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Final eligibility, Oakmere Logistics Operations Analyst (3 Aug 2026): graduation aggregate of at least 65%."
+        },
+        {
+          "id": "D26",
+          "text": "Exam Cell marks register, Sameer Jain (23B0874): Class 12 85.6%."
+        },
+        {
+          "id": "D27",
+          "text": "Hostel Office: mess menu for next week is posted on the Block B board."
+        },
+        {
+          "id": "D28",
+          "text": "Sports Council: badminton court bookings open on Monday."
+        },
+        {
+          "id": "D29",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D30",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D25"
+      ],
+      "accepted_alternatives": [
+        [
+          "D24",
+          "D25"
+        ]
+      ]
+    },
+    "why": "The policy needs a percentage, but Rutvik has only a CGPA and no official conversion is given, so the value is missing. The 71% belongs to roll 23B0832."
+  },
+  {
+    "test_id": "R5.04",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-504",
+      "question": "Is Mehek Sawhney eligible for the Paperbark Studios Illustrator drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "IT Services: campus Wi-Fi maintenance on Saturday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D2",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D3",
+          "text": "Central Library: the library stays open until 11 PM during exam week."
+        },
+        {
+          "id": "D4",
+          "text": "Attendance Office, Gayatri Mishra: overall attendance 81%."
+        },
+        {
+          "id": "D5",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA at least 7.0, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday morning."
+        },
+        {
+          "id": "D8",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Final eligibility, Fernlow Analytics BI Analyst: CGPA at least 6.5, no active backlogs."
+        },
+        {
+          "id": "D10",
+          "text": "Attendance Office, Mehek Sawhney: overall attendance seventy-two percent."
+        },
+        {
+          "id": "D11",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D12",
+          "text": "Registrar transcript, Naveen Mishra: CGPA 8.09."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D14",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        },
+        {
+          "id": "D15",
+          "text": "Exam Cell marks register, Sameer Naik: Class 12 65.2%."
+        },
+        {
+          "id": "D16",
+          "text": "Hostel Office: mess menu for next week is posted on the Block B board."
+        },
+        {
+          "id": "D17",
+          "text": "Transport Office: an extra evening bus to the railway station starts next week."
+        },
+        {
+          "id": "D18",
+          "text": "Registrar transcript, Pallavi Lal: CGPA 8.35."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar transcript, Komal Agarwal: CGPA 5.57."
+        },
+        {
+          "id": "D20",
+          "text": "Attendance Office, Uday Prasad: overall attendance 70%."
+        },
+        {
+          "id": "D21",
+          "text": "Placement Office - Drive schedule: Brivane Systems Cloud Engineer online test on 15 Aug 2026, Lab 1."
+        },
+        {
+          "id": "D22",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D23",
+          "text": "Attendance Office, Ojas Jain: overall attendance 64%."
+        },
+        {
+          "id": "D24",
+          "text": "Exam Cell record, Gayatri Kohli: active backlogs 2."
+        },
+        {
+          "id": "D25",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D26",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Final criteria, Paperbark Studios Illustrator (6 Aug 2026): Class 12 at least 75% and overall attendance at least 70%."
+        },
+        {
+          "id": "D28",
+          "text": "Exam Cell record, Aditi Naik: active backlogs 1."
+        },
+        {
+          "id": "D29",
+          "text": "Exam Cell marks register, Mehek Sawhney: Class 12 total 456/600 marks."
+        },
+        {
+          "id": "D30",
+          "text": "Exam Cell record, Komal Yadav: active backlogs 2."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D10",
+        "D27",
+        "D29"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "456/600 is exactly 76%, which is at least 75%, and 'seventy-two percent' is 72%, which is at least 70%."
+  },
+  {
+    "test_id": "R5.05",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-505",
+      "question": "Is Advait Kolte (23B0837) eligible for the Quarrylight Mining Survey Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Exam Cell marks register, Chitra Dutta (23B0993): Class 12 59.8%."
+        },
+        {
+          "id": "D2",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday morning."
+        },
+        {
+          "id": "D3",
+          "text": "IT Services: campus Wi-Fi maintenance on Saturday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D4",
+          "text": "Attendance Office, Rashmi Zaveri (23B0494): overall attendance 83%."
+        },
+        {
+          "id": "D5",
+          "text": "Training Cell: mock group discussions every Friday at 3 PM in Room 204."
+        },
+        {
+          "id": "D6",
+          "text": "Attendance Office, Gayatri Upadhyay (23B0804): overall attendance 69%."
+        },
+        {
+          "id": "D7",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D8",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell marks register, Lalit Upadhyay (23B0725): Class 12 86.6%."
+        },
+        {
+          "id": "D11",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell record, Sameer Dutta (23B0982): active backlogs 0."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell marks register, Naveen Agarwal (23B0604): Class 12 78.1%."
+        },
+        {
+          "id": "D14",
+          "text": "Exam Cell marks register, Trisha Chopra (23B0940): Class 12 67.5%."
+        },
+        {
+          "id": "D15",
+          "text": "Estate Office: the parking lot near Gate 2 will be resurfaced on Saturday."
+        },
+        {
+          "id": "D16",
+          "text": "Exam Cell record, Deepak Chopra (23B0470): active backlogs 1."
+        },
+        {
+          "id": "D17",
+          "text": "Hostel Office: mess menu for next week is posted on the Block B board."
+        },
+        {
+          "id": "D18",
+          "text": "Attendance Office, Naveen Rawat (23B0557): overall attendance 92%."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Quarrylight Mining Survey Engineer (2 Aug 2026): CGPA at least 7.0."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final eligibility, Calyxon Data Data Engineer: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D21",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D22",
+          "text": "Registrar transcript, Uday Sethi (23B0650): CGPA 8.01."
+        },
+        {
+          "id": "D23",
+          "text": "Central Library: the library stays open until 11 PM during exam week."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Drive schedule: Aldenmoor Tech Software Engineer online test on 30 Aug 2026, Lab 3."
+        },
+        {
+          "id": "D25",
+          "text": "Controller of Examinations grade statement, Advait Kolte (23B0837): CGPA 6.96."
+        },
+        {
+          "id": "D26",
+          "text": "Attendance Office, Bhavesh Lal (23B0967): overall attendance 64%."
+        },
+        {
+          "id": "D27",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D28",
+          "text": "Chat (batch group): 'Is anyone going to the canteen? I'm starving.'"
+        },
+        {
+          "id": "D29",
+          "text": "Placement Office - Final eligibility, Fernlow Analytics BI Analyst: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D30",
+          "text": "Exam Cell marks register, Komal Tiwari (23B0516): Class 12 93.0%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D19",
+        "D25"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "6.96 is below 7.0. Rounding it to 7.0 would be wrong."
+  },
+  {
+    "test_id": "R5.06",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-506",
+      "question": "Is Rukmini Hosur eligible for the Riverlark Software QA Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar transcript, Yash Wadhwa: CGPA 8.72."
+        },
+        {
+          "id": "D2",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D3",
+          "text": "Chat: 'Just divide by 10, Rukmini has 7.15, easy.'"
+        },
+        {
+          "id": "D4",
+          "text": "Attendance Office, Zoya Kohli: overall attendance 75%."
+        },
+        {
+          "id": "D5",
+          "text": "Exam Cell record, Deepak Mishra: active backlogs 1."
+        },
+        {
+          "id": "D6",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        },
+        {
+          "id": "D7",
+          "text": "Cultural Committee: annual fest auditions begin next Monday."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar transcript, Naveen Sethi: CGPA 6.27."
+        },
+        {
+          "id": "D9",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D10",
+          "text": "Registrar transcript, Manasi Prasad: CGPA 5.67."
+        },
+        {
+          "id": "D11",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D12",
+          "text": "Transport Office: an extra evening bus to the railway station starts next week."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell marks register, Manasi Agarwal: Class 12 92.3%."
+        },
+        {
+          "id": "D14",
+          "text": "Exam Cell marks register, Lalit Zaveri: Class 12 63.4%."
+        },
+        {
+          "id": "D15",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D16",
+          "text": "Exam Cell marks register, Yash Ojha: Class 12 80.8%."
+        },
+        {
+          "id": "D17",
+          "text": "Registrar transcript, Qadir Jain: CGPA 6.49."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell marks register, Deepak Ojha: Class 12 87.6%."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D20",
+          "text": "Sports Council: badminton court bookings open on Monday."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell record, Qadir Lal: active backlogs 2."
+        },
+        {
+          "id": "D22",
+          "text": "Attendance Office, Jatin Dutta: overall attendance 65%."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Drive schedule: Gorwick Steel Graduate Trainee online test on 19 Aug 2026, Lab 3."
+        },
+        {
+          "id": "D24",
+          "text": "Exam Cell marks register, Vandana Agarwal: Class 12 56.8%."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Final criteria, Riverlark Software QA Engineer (7 Aug 2026): CGPA at least 7.0."
+        },
+        {
+          "id": "D26",
+          "text": "Estate Office: the north canteen is closed for repairs until Friday."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA at least 7.0, no active backlogs."
+        },
+        {
+          "id": "D28",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        },
+        {
+          "id": "D29",
+          "text": "Attendance Office, Hemant Upadhyay: overall attendance 92%."
+        },
+        {
+          "id": "D30",
+          "text": "Exam Cell aggregate statement, Rukmini Hosur: graduation aggregate 71.5%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D25"
+      ],
+      "accepted_alternatives": [
+        [
+          "D25",
+          "D30"
+        ]
+      ]
+    },
+    "why": "The policy needs a CGPA, but Rukmini has only a percentage and no official conversion exists. The chat's 'divide by 10' isn't an official formula."
+  },
+  {
+    "test_id": "R5.07",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-507",
+      "question": "Is Ishwar Gadkari (23B0847) eligible for the Sablewood Textiles Production Planner drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Exam Cell marks register, Lalit Jain (23B0858): Class 12 88.6%."
+        },
+        {
+          "id": "D2",
+          "text": "Estate Office: the north canteen is closed for repairs until Friday."
+        },
+        {
+          "id": "D3",
+          "text": "Exam Cell record, Sameer Zaveri (23B0945): active backlogs 1."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final eligibility, Kymora Cloud DevOps Engineer: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D5",
+          "text": "Sports Council: badminton court bookings open on Monday."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Brivane Systems Cloud Engineer: CGPA at least 7.0, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Registrar transcript, Hemant Chopra (23B0502): CGPA 8.73."
+        },
+        {
+          "id": "D8",
+          "text": "Chat (batch group): 'Is anyone going to the canteen? I'm starving.'"
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Final eligibility, Sablewood Textiles Production Planner (5 Aug 2026): graduation aggregate at least 60% and Class 10 at least 70%."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell marks register, Ishwar Gadkari (23B0847): Class 10 72 %."
+        },
+        {
+          "id": "D11",
+          "text": "Exam Cell marks register, Hemant Prasad (23B0896): Class 12 72.6%."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell record, Esha Upadhyay (23B0929): active backlogs 0."
+        },
+        {
+          "id": "D13",
+          "text": "Attendance Office, Uday Rawat (23B0670): overall attendance 70%."
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D15",
+          "text": "Registrar transcript, Yash Dutta (23B0765): CGPA 5.84."
+        },
+        {
+          "id": "D16",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D17",
+          "text": "Transport Office: an extra evening bus to the railway station starts next week."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell record, Hemant Bhatnagar (23B0794): active backlogs 2."
+        },
+        {
+          "id": "D19",
+          "text": "Exam Cell record, Hemant Ojha (23B0431): active backlogs 1."
+        },
+        {
+          "id": "D20",
+          "text": "Exam Cell record, Zoya Zaveri (23B0414): active backlogs 2."
+        },
+        {
+          "id": "D21",
+          "text": "Registrar transcript, Ishwar Gadkari (23B0847): CGPA 6.80."
+        },
+        {
+          "id": "D22",
+          "text": "Exam Cell record, Deepak Kohli (23B0452): active backlogs 1."
+        },
+        {
+          "id": "D23",
+          "text": "Controller of Examinations - official conversion: Percentage = (CGPA - 0.5) x 10."
+        },
+        {
+          "id": "D24",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D25",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D26",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D27",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D28",
+          "text": "Exam Cell record, Yash Jain (23B0680): active backlogs 0."
+        },
+        {
+          "id": "D29",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        },
+        {
+          "id": "D30",
+          "text": "Placement Office - Drive schedule: Calyxon Data Data Engineer online test on 19 Aug 2026, Lab 4."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D9",
+        "D10",
+        "D21",
+        "D23"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The official conversion gives (6.80 - 0.5) x 10 = 63%, which is at least 60%, and '72 %' is at least 70%."
+  },
+  {
+    "test_id": "R5.08",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-508",
+      "question": "Is Lalitha Venkatram eligible for the Tidemark Analytics BI Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D2",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D3",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D4",
+          "text": "Exam Cell record, Aditi Ojha: active backlogs 0."
+        },
+        {
+          "id": "D5",
+          "text": "Exam Cell marks register, Aditi Mishra: Class 12 83.2%."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final criteria, Tidemark Analytics BI Analyst (4 Aug 2026): CGPA above 7.0."
+        },
+        {
+          "id": "D7",
+          "text": "Central Library: the library stays open until 11 PM during exam week."
+        },
+        {
+          "id": "D8",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D9",
+          "text": "Exam Cell record, Zoya Naik: active backlogs 0."
+        },
+        {
+          "id": "D10",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Drive schedule: Brivane Systems Cloud Engineer online test on 27 Aug 2026, Lab 6."
+        },
+        {
+          "id": "D12",
+          "text": "Chat (hostel group): 'Who borrowed my calculator? Please return it.'"
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell marks register, Naveen Yadav: Class 12 73.7%."
+        },
+        {
+          "id": "D14",
+          "text": "Estate Office: the parking lot near Gate 2 will be resurfaced on Saturday."
+        },
+        {
+          "id": "D15",
+          "text": "Registrar transcript, Indu Prasad: CGPA 6.30."
+        },
+        {
+          "id": "D16",
+          "text": "Attendance Office, Uday Verma: overall attendance 62%."
+        },
+        {
+          "id": "D17",
+          "text": "Estate Office: the north canteen is closed for repairs until Friday."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell record, Ojas Ganguly: active backlogs 1."
+        },
+        {
+          "id": "D19",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D20",
+          "text": "Attendance Office, Lalit Tiwari: overall attendance 67%."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell record, Gayatri Chopra: active backlogs 0."
+        },
+        {
+          "id": "D22",
+          "text": "Registrar transcript, Sameer Mishra: CGPA 6.43."
+        },
+        {
+          "id": "D23",
+          "text": "IT Services: campus Wi-Fi maintenance on Saturday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D24",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D25",
+          "text": "Hostel Office: mess menu for next week is posted on the Block B board."
+        },
+        {
+          "id": "D26",
+          "text": "Registrar transcript, Lalitha Venkatram: CGPA 7.00/10."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Final eligibility, Calyxon Data Data Engineer: CGPA at least 6.5, no active backlogs."
+        },
+        {
+          "id": "D28",
+          "text": "Exam Cell record, Bhavesh Tiwari: active backlogs 0."
+        },
+        {
+          "id": "D29",
+          "text": "Training Cell: mock group discussions every Friday at 3 PM in Room 204."
+        },
+        {
+          "id": "D30",
+          "text": "Attendance Office, Bhavesh Ganguly: overall attendance 95%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D6",
+        "D26"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "'Above 7.0' means more than 7.0, and 7.00/10 is exactly 7.0, so it fails."
+  },
+  {
+    "test_id": "R5.09",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-509",
+      "question": "Is Zubin Daruwala (23B0859) eligible for the Umberfield Telecom Network Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D2",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        },
+        {
+          "id": "D3",
+          "text": "Attendance Office, Gayatri Ojha (23B0806): overall attendance 63%."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Drive schedule: Irisphere Labs ML Engineer online test on 20 Aug 2026, Lab 1."
+        },
+        {
+          "id": "D5",
+          "text": "Transport Office: an extra evening bus to the railway station starts next week."
+        },
+        {
+          "id": "D6",
+          "text": "Estate Office: the north canteen is closed for repairs until Friday."
+        },
+        {
+          "id": "D7",
+          "text": "Exam Cell marks register, Aditi Kohli (23B0813): Class 12 56.8%."
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D9",
+          "text": "Registrar transcript, Zubin Daruwala (23B0859): CGPA 7,05."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell record, Rashmi Agarwal (23B0707): active backlogs 2."
+        },
+        {
+          "id": "D11",
+          "text": "Estate Office: the parking lot near Gate 2 will be resurfaced on Saturday."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell marks register, Deepak Agarwal (23B0497): Class 12 55.6%."
+        },
+        {
+          "id": "D13",
+          "text": "Attendance Office, Rashmi Kohli (23B0949): overall attendance 88%."
+        },
+        {
+          "id": "D14",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D15",
+          "text": "Training Cell: mock group discussions every Friday at 3 PM in Room 204."
+        },
+        {
+          "id": "D16",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D17",
+          "text": "Placement Office - Final eligibility, Brivane Systems Cloud Engineer: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D18",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA at least 6.5, no active backlogs."
+        },
+        {
+          "id": "D19",
+          "text": "Chat (placement group): 'Does anyone know the dress code for interviews?'"
+        },
+        {
+          "id": "D20",
+          "text": "Controller of Examinations grade statement, Zubin Daruwala (23B0859): CGPA 6.95."
+        },
+        {
+          "id": "D21",
+          "text": "Registrar transcript, Naveen Zaveri (23B0716): CGPA 7.78."
+        },
+        {
+          "id": "D22",
+          "text": "Exam Cell record, Esha Ganguly (23B0837): active backlogs 0."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA at least 6.0, no active backlogs."
+        },
+        {
+          "id": "D24",
+          "text": "Attendance Office, Deepak Ganguly (23B0793): overall attendance 87%."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Final eligibility, Dunvara Capital Investment Analyst: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D26",
+          "text": "Registrar transcript, Trisha Ganguly (23B0992): CGPA 7.42."
+        },
+        {
+          "id": "D27",
+          "text": "Exam Cell record, Zoya Ojha (23B0941): active backlogs 0."
+        },
+        {
+          "id": "D28",
+          "text": "Chat (hostel group): 'Who borrowed my calculator? Please return it.'"
+        },
+        {
+          "id": "D29",
+          "text": "Placement Office - Final eligibility, Umberfield Telecom Network Analyst (6 Aug 2026): CGPA at least 7.0."
+        },
+        {
+          "id": "D30",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D9",
+        "D20",
+        "D29"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Two official records conflict: '7,05' (7.05) passes and 6.95 fails. Neither replaces the other."
+  },
+  {
+    "test_id": "R5.10",
+    "rule": "R5",
+    "input": {
+      "case_id": "R-510",
+      "question": "Is Nivedita Saraf eligible for the Velvetleaf Cosmetics Formulation Associate drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Exam Cell marks register, Vandana Tiwari: Class 12 57.3%."
+        },
+        {
+          "id": "D2",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday morning."
+        },
+        {
+          "id": "D3",
+          "text": "Chat (batch group): 'Notes for the Monday lecture are on the drive.'"
+        },
+        {
+          "id": "D4",
+          "text": "Exam Cell record, Manasi Rawat: active backlogs 0."
+        },
+        {
+          "id": "D5",
+          "text": "Registrar transcript, Indu Chopra: CGPA 5.54."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Fernlow Analytics BI Analyst: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Exam Cell record, Sameer Agarwal: active backlogs 0."
+        },
+        {
+          "id": "D8",
+          "text": "Exam Cell record, Pallavi Ganguly: active backlogs 0."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Drive schedule: Gorwick Steel Graduate Trainee online test on 27 Aug 2026, Lab 5."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final eligibility, Brivane Systems Cloud Engineer: CGPA at least 7.5, no active backlogs."
+        },
+        {
+          "id": "D11",
+          "text": "Central Library: the library stays open until 11 PM during exam week."
+        },
+        {
+          "id": "D12",
+          "text": "Registrar transcript, Indu Ojha: CGPA 6.18."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell record, Komal Bhatnagar: active backlogs 2."
+        },
+        {
+          "id": "D14",
+          "text": "Sports Council: badminton court bookings open on Monday."
+        },
+        {
+          "id": "D15",
+          "text": "Estate Office: the north canteen is closed for repairs until Friday."
+        },
+        {
+          "id": "D16",
+          "text": "Attendance Office, Nivedita Sharaf: overall attendance 74%."
+        },
+        {
+          "id": "D17",
+          "text": "Placement Office - Final criteria, Velvetleaf Cosmetics Formulation Associate (3 Aug 2026): Class 10 at least 72% and overall attendance at least 75%."
+        },
+        {
+          "id": "D18",
+          "text": "Estate Office: the parking lot near Gate 2 will be resurfaced on Saturday."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar transcript, Aditi Ganguly: CGPA 5.82."
+        },
+        {
+          "id": "D20",
+          "text": "Central Library: overdue fines are waived for books returned this week."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell marks register, Nivedita Saraf: Class 10 72.0"
+        },
+        {
+          "id": "D22",
+          "text": "Attendance Office, Nivedita Saraf: overall attendance 75 %."
+        },
+        {
+          "id": "D23",
+          "text": "Transport Office: an extra evening bus to the railway station starts next week."
+        },
+        {
+          "id": "D24",
+          "text": "IT Services: the student portal will be down for upgrades on Thursday evening."
+        },
+        {
+          "id": "D25",
+          "text": "Chat (batch group): 'Is anyone going to the canteen? I'm starving.'"
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA at least 6.5, no active backlogs."
+        },
+        {
+          "id": "D27",
+          "text": "Attendance Office, Bhavesh Naik: overall attendance 78%."
+        },
+        {
+          "id": "D28",
+          "text": "Cultural Committee: annual fest auditions begin next Monday."
+        },
+        {
+          "id": "D29",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D30",
+          "text": "Exam Cell record, Pallavi Tiwari: active backlogs 2."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D17",
+        "D21",
+        "D22"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "72.0 equals 72 and 75 % equals 75. Both meet 'at least', so she passes."
+  }
+]
