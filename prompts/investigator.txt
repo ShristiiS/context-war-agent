@@ -49,18 +49,41 @@ EXTRA RULES
   from a document that states it. Never work out a date format from other dates or from what seems likely.
 - "doubt_ids" is ONLY for official notices saying some records are wrong/being corrected WITHOUT saying which.
   A record that an official correction clearly replaces is not a doubt - it is simply not used.
-- "gap_ids" is ONLY for official records that say THIS value is pending / awaited / under review.
+- "gap_ids" is ONLY for official records that say THIS value is pending / provisional / awaited, or that
+  cancel or withdraw it without giving a new value.
 - List a person as a candidate only if the name rules in STEP 1 allow it to be the same person. An added or
   changed surname (e.g. "Dhanuka-Shah" vs "Dhanuka") is a different person - do not list them.
+- You also receive the WHOLE rule sheet. Check ONLY the rule you are given, but use the sheet to see waivers,
+  exceptions and other rules that may replace it for this student.
+- First decide whether THIS rule applies to this student ("applies": "yes" | "no" | "unknown").
+  Some rules apply only to some students (a branch, a role, named students). If another rule on the sheet
+  (a waiver, exception or relaxation) replaces this rule for this student, this rule does not apply ("no").
+  If it depends on a fact no official record gives (e.g. the student's branch, or the question names no role),
+  it is "unknown" - still give the verdict as if it applied.
+- A later official record that ACTS ON an earlier one - lifts, revokes, cancels, withdraws, clears,
+  re-evaluates or confirms it - UPDATES it: use the updated state; this is not a conflict. Chains count: if
+  correction 2 replaces correction 1, and correction 1 corrected the original, the original is replaced too.
+- A notice that a value is "under review" / "being checked" / "may be revised", without giving a new value,
+  changes nothing: the existing value stands, and the notice is not cited.
+- If the rule requires a status (e.g. "verification complete", "registered") and the official status is
+  different (pending, revoked, not registered), the verdict is "fail", not missing.
+- doubt_ids only if the notice could cover THIS kind of value (a notice about CGPA/grade entries does not
+  cover an active-backlog count).
+- Helper facts come from an earlier step and can be wrong: check each in its source document before using it.
+  The date printed on a policy is never the drive date.
+- If a value is worked out from several records (e.g. a backlog register plus clearance results), list the
+  other records used in "also_ids". For a FAIL, cite only the record(s) needed to prove the fail.
+- If several records give the same value (copies, or a re-check that confirms it), list the ORIGINAL record first.
 
 Answer ONLY with JSON:
 {
   "rule_id": "<from the rule>",
+  "applies": "yes|no|unknown",
   "candidates": [
     {"student": "<name as in the record>", "id": "<the student's ID as in the record, or null>",
      "status": "found|pending|missing|conflict",
      "values": [{"value": <number or text or null>, "calc": "<expression or null>", "unit": "<unit>",
-                 "source_id": "<Dn>", "quote": "<exact 3-15 words copied from that document>",
+                 "source_id": "<Dn>", "also_ids": ["<Dn>"], "quote": "<exact 3-15 words copied from that document>",
                  "verdict": "pass|fail|unknown"}],
      "gap_ids": ["<Dn of an official record that shows the gap, e.g. 'result pending'>"]}
   ],

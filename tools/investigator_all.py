@@ -306,6 +306,13 @@ def drop_unknown(answer, texts, problems):
             if sid not in (None, "") and not known_id(sid, texts):
                 problems.append("unknown id %s" % sid)
                 continue
+            kept_also = []
+            for aid in as_list(item.get("also_ids")):
+                if known_id(aid, texts):
+                    kept_also.append(str(aid))
+                elif aid not in (None, ""):
+                    problems.append("unknown id %s" % aid)
+            item["also_ids"] = kept_also
             kept_values.append(item)
         cand["values"] = kept_values
         kept_gaps = []
@@ -428,17 +435,217 @@ def rule_source_ids(rule):
     return [str(x) for x in as_list(rule.get("source_ids")) if x not in (None, "")]
 
 
-def value_ids(answer, verdict=None):
+def first_number(text):
+    match = re.search(r"-?\d+(?:[.,]\d+)?", str(text or ""))
+    if not match:
+        return None
+    return match.group(0).replace(",", ".")
+
+
+def parse_limit(text, fallback_op="", fallback_unit=""):
+    low = str(text or "").lower()
+    num = first_number(text)
+    op = str(fallback_op or "")
+    if any(x in low for x in ("at least", "or more", "or higher", "minimum", "not less")):
+        op = ">="
+    elif any(x in low for x in ("more than", "above", "exceed", "greater than")):
+        op = ">"
+    elif any(x in low for x in ("at most", "or less", "maximum", "not more", "or lower")):
+        op = "<="
+    elif any(x in low for x in ("less than", "below", "under", "fewer")):
+        op = "<"
+    elif not op:
+        op = ">="
+    unit = str(fallback_unit or "")
+    if "%" in str(text or "") and not unit:
+        unit = "%"
+    return op, num, unit
+
+
+def conflict_sources(conflict):
     ids = []
+    for item in as_list((conflict or {}).get("values")):
+        if isinstance(item, dict) and item.get("source_id") not in (None, ""):
+            ids.append(str(item.get("source_id")))
+    return ids
+
+
+def is_policy_conflict(conflict):
+    what = collapse((conflict or {}).get("what")).lower()
+    values = []
+    for item in as_list((conflict or {}).get("values")):
+        if isinstance(item, dict):
+            values.append(collapse(item.get("value")).lower())
+    blob = what + " " + " ".join(values)
+    hints = ("minimum", "at least", "or more", "or higher", "at most", "maximum",
+             "required", "must be", "not less", "not more")
+    if any(h in blob for h in hints):
+        return True
+    if "student" in what or "record" in what:
+        return False
+    def plain(value):
+        text = value.replace("%", "").replace("cgpa", "").strip()
+        return parse_number(text) is not None
+    if values and all(plain(v) for v in values):
+        return False
+    return False
+
+
+def find_rule_for_conflict(conflict, rules):
+    cwhat = collapse((conflict or {}).get("what")).lower()
+    sources = set(conflict_sources(conflict))
+    for rule in rules:
+        rwhat = collapse(rule.get("what")).lower()
+        check = collapse(rule.get("check")).lower()
+        if rwhat and rwhat in cwhat:
+            return rule
+        if "conflict" in check and sources & set(rule_source_ids(rule)):
+            return rule
+        if not collapse(rule.get("value")) and sources & set(rule_source_ids(rule)):
+            token = (rwhat.split() or [""])[0]
+            if token and token in cwhat:
+                return rule
+    return None
+
+
+def make_conflict_rule(template, conflict, item, index, slot):
+    text = collapse((item or {}).get("value"))
+    sid = str((item or {}).get("source_id") or "")
+    if template:
+        rule = dict(template)
+        op, num, unit = parse_limit(text, rule.get("operator"), rule.get("unit"))
+    else:
+        rule = {
+            "rule_id": "C%d" % (index + 1),
+            "what": collapse((conflict or {}).get("what")) or "conflict rule",
+            "applies_to": "all",
+        }
+        op, num, unit = parse_limit(text)
+    rule["check"] = text or rule.get("check") or ""
+    rule["operator"] = op
+    if num is not None:
+        rule["value"] = num
+    elif text:
+        rule["value"] = text
+    if unit:
+        rule["unit"] = unit
+    rule["source_ids"] = [sid] if sid else []
+    rule["quote"] = text or rule.get("quote") or ""
+    rule["_call_key"] = "%s#%s" % (rule.get("rule_id") or "C", sid or slot)
+    rule["_alt_group"] = "conflict-%d" % index
+    return rule
+
+
+def public_rule(rule):
+    return {k: v for k, v in (rule or {}).items() if not str(k).startswith("_")}
+
+
+def applies_of(answer):
+    value = str((answer or {}).get("applies") or "yes").strip().lower()
+    if value in ("yes", "no", "unknown"):
+        return value
+    return "yes"
+
+
+def requirement_key(rule):
+    what = collapse((rule or {}).get("what")).lower()
+    what = re.sub(r"\([^)]*waiver[^)]*\)", "", what)
+    what = collapse(what.replace("waiver", ""))
+    unit = collapse((rule or {}).get("unit")).lower()
+    return (what, unit)
+
+
+def same_requirement(left, right):
+    return requirement_key(left) == requirement_key(right)
+
+
+def limit_ease(rule):
+    num = parse_number((rule or {}).get("value"))
+    if num is None:
+        num = parse_number(first_number((rule or {}).get("value")))
+    op = str((rule or {}).get("operator") or "")
+    if num is None:
+        return (1, 0.0)
+    if op in (">=", ">"):
+        return (0, num)
+    if op in ("<=", "<"):
+        return (0, -num)
+    return (0, 0.0)
+
+
+def is_waiver_rule(rule):
+    blob = " ".join([
+        str((rule or {}).get("what") or ""),
+        str((rule or {}).get("check") or ""),
+        str((rule or {}).get("applies_to") or ""),
+        str((rule or {}).get("quote") or ""),
+    ]).lower()
+    return any(word in blob for word in ("waiver", "relax", "exception"))
+
+
+def value_number(item):
+    if not isinstance(item, dict):
+        return None
+    if item.get("_number") is not None:
+        return item.get("_number")
+    return parse_number(item.get("value"))
+
+
+def closest_value(items, rule):
+    if not items:
+        return None
+    limit = parse_number((rule or {}).get("value"))
+    if limit is None:
+        limit = parse_number(first_number((rule or {}).get("value")))
+    if limit is None:
+        return items[0]
+    best = items[0]
+    best_dist = None
+    for item in items:
+        num = value_number(item)
+        if num is None:
+            continue
+        dist = abs(num - limit)
+        if best_dist is None or dist < best_dist:
+            best = item
+            best_dist = dist
+    return best
+
+
+def chosen_values(answer, rule, verdict=None):
+    chosen = []
     for cand in as_list((answer or {}).get("candidates")):
         if not isinstance(cand, dict):
             continue
-        for item in as_list(cand.get("values")):
-            if not isinstance(item, dict):
-                continue
-            if verdict is None or str(item.get("verdict") or "") == verdict:
-                if item.get("source_id") not in (None, ""):
-                    ids.append(str(item.get("source_id")))
+        values = [v for v in as_list(cand.get("values")) if isinstance(v, dict)]
+        if verdict is not None:
+            values = [v for v in values if str(v.get("verdict") or "") == verdict]
+        groups = {}
+        order = []
+        for item in values:
+            key = str(item.get("verdict") or "")
+            if key not in groups:
+                groups[key] = []
+                order.append(key)
+            groups[key].append(item)
+        for key in order:
+            group = groups[key]
+            if len(group) == 1:
+                chosen.append(group[0])
+            else:
+                picked = closest_value(group, rule)
+                if picked is not None:
+                    chosen.append(picked)
+    return chosen
+
+
+def value_cite_ids(item):
+    ids = []
+    if isinstance(item, dict) and item.get("source_id") not in (None, ""):
+        ids.append(str(item.get("source_id")))
+        for aid in as_list(item.get("also_ids")):
+            if aid not in (None, ""):
+                ids.append(str(aid))
     return ids
 
 
@@ -450,38 +657,193 @@ def gap_ids(answer):
     return ids
 
 
-def build_evidence(decision, sheet, rule_rows, texts):
-    policy, records = [], []
-    if decision == "eligible":
-        for row in rule_rows:
-            policy.extend(rule_source_ids(row["rule"]))
-            records.extend(value_ids(row["answer"], "pass"))
-            records.extend(str(x) for x in as_list((row["answer"] or {}).get("used_helper_ids")))
-    elif decision == "ineligible":
-        row = next((r for r in rule_rows if r["outcome"] == "fail"), None)
-        if row:
-            policy.extend(rule_source_ids(row["rule"]))
-            records.extend(value_ids(row["answer"], "fail"))
-            records.extend(str(x) for x in as_list((row["answer"] or {}).get("used_helper_ids")))
+def helper_ids(answer):
+    return [str(x) for x in as_list((answer or {}).get("used_helper_ids")) if x not in (None, "")]
+
+
+def doubt_ids(answer):
+    return [str(x) for x in as_list((answer or {}).get("doubt_ids")) if x not in (None, "")]
+
+
+def split_rule_sources(rules):
+    policy, waivers = [], []
+    for rule in rules:
+        ids = rule_source_ids(rule)
+        if is_waiver_rule(rule):
+            waivers.extend(ids)
         else:
-            policy.extend(str(x) for x in as_list(sheet.get("status_source_ids")))
+            policy.extend(ids)
+    return policy, waivers
+
+
+def row_evidence_parts(row):
+    members = row.get("members") or [row]
+    outcome = row.get("outcome")
+    if row.get("kind") == "alternatives":
+        if outcome == "fail":
+            easy = min(members, key=lambda m: limit_ease(m.get("rule") or {}))
+            policy, waivers = split_rule_sources([easy.get("rule") or {}])
+            records = []
+            for item in chosen_values(easy.get("answer"), easy.get("rule"), "fail"):
+                records.extend(value_cite_ids(item))
+            records.extend(helper_ids(easy.get("answer")))
+            return policy, waivers, records
+        policy, waivers = split_rule_sources([m.get("rule") or {} for m in members])
+        records = []
+        mid = list(waivers)
+        for member in members:
+            answer = member.get("answer")
+            rule = member.get("rule")
+            if member.get("outcome") in ("missing",):
+                records.extend(gap_ids(answer))
+                continue
+            want = "pass" if outcome == "pass" else None
+            for item in chosen_values(answer, rule, want):
+                records.extend(value_cite_ids(item))
+            if outcome != "pass":
+                records.extend(gap_ids(answer))
+                mid.extend(doubt_ids(answer))
+            records.extend(helper_ids(answer))
+        return policy, mid, records
+
+    rule = row.get("rule") or {}
+    answer = row.get("answer")
+    policy, waivers = split_rule_sources([rule])
+    if outcome == "missing":
+        return policy, waivers, gap_ids(answer)
+    if outcome == "fail":
+        records = []
+        for item in chosen_values(answer, rule, "fail"):
+            records.extend(value_cite_ids(item))
+        records.extend(helper_ids(answer))
+        return policy, waivers, records
+    if outcome == "pass":
+        records = []
+        for item in chosen_values(answer, rule, "pass"):
+            records.extend(value_cite_ids(item))
+        records.extend(helper_ids(answer))
+        return policy, waivers, records
+    records = list(gap_ids(answer))
+    for item in chosen_values(answer, rule):
+        records.extend(value_cite_ids(item))
+    records.extend(helper_ids(answer))
+    return policy, waivers + doubt_ids(answer), records
+
+
+def order_evidence(policy, mid, records, texts):
+    ordered = unique_ids(policy, texts)
+    for did in unique_ids(mid, texts):
+        if did not in ordered:
+            ordered.append(did)
+    for did in unique_ids(records, texts):
+        if did not in ordered:
+            ordered.append(did)
+    return ordered
+
+
+def row_evidence(row, texts):
+    policy, mid, records = row_evidence_parts(row)
+    return order_evidence(policy, mid, records, texts)
+
+
+def smallest_row(rows, texts):
+    best = None
+    best_size = None
+    for row in rows:
+        size = len(row_evidence(row, texts))
+        if best is None or size < best_size:
+            best = row
+            best_size = size
+    return best
+
+
+def combine_alternatives(members):
+    outcomes = [m.get("outcome") for m in members]
+    if outcomes and all(o == "pass" for o in outcomes):
+        outcome = "pass"
+    elif outcomes and all(o == "fail" for o in outcomes):
+        outcome = "fail"
     else:
-        row = next((r for r in rule_rows if r["outcome"] != "pass"), None)
-        if row:
-            policy.extend(rule_source_ids(row["rule"]))
-            records.extend(gap_ids(row["answer"]))
-            records.extend(value_ids(row["answer"]))
-            records.extend(str(x) for x in as_list((row["answer"] or {}).get("doubt_ids")))
-            records.extend(str(x) for x in as_list((row["answer"] or {}).get("used_helper_ids")))
+        outcome = "mixed"
+    first = members[0]
+    return {
+        "rule": first.get("rule"),
+        "answer": first.get("answer"),
+        "outcome": outcome,
+        "kind": "alternatives",
+        "members": members,
+        "applies": "unknown",
+    }
+
+
+def effective_rows(rule_rows):
+    active = [row for row in rule_rows if row.get("applies") != "no"]
+    used = set()
+    combined = []
+    groups = {}
+    order = []
+    for row in active:
+        group = row.get("alt_group")
+        if group:
+            if group not in groups:
+                groups[group] = []
+                order.append(("alt", group))
+            groups[group].append(row)
+            used.add(id(row))
+    unknown = [row for row in active if id(row) not in used and row.get("applies") == "unknown"]
+    unknown_groups = []
+    for row in unknown:
+        placed = False
+        for group in unknown_groups:
+            if same_requirement(row.get("rule"), group[0].get("rule")):
+                group.append(row)
+                placed = True
+                break
+        if not placed:
+            unknown_groups.append([row])
+        used.add(id(row))
+    for kind, group in order:
+        members = groups[group]
+        if len(members) == 1:
+            combined.append(members[0])
         else:
-            policy.extend(str(x) for x in as_list(sheet.get("status_source_ids")))
-            for conflict in as_list(sheet.get("conflicts")):
-                if isinstance(conflict, dict):
-                    for item in as_list(conflict.get("values")):
-                        if isinstance(item, dict) and item.get("source_id") not in (None, ""):
-                            policy.append(str(item.get("source_id")))
-    ordered = unique_ids(policy, texts) + [d for d in unique_ids(records, texts) if d not in unique_ids(policy, texts)]
-    return ordered[:5]
+            combined.append(combine_alternatives(members))
+    for group in unknown_groups:
+        if len(group) == 1:
+            combined.append(group[0])
+        else:
+            combined.append(combine_alternatives(group))
+    for row in active:
+        if id(row) not in used:
+            combined.append(row)
+    return combined
+
+
+def build_evidence(decision, sheet, rule_rows, texts):
+    rows = [row for row in rule_rows if row.get("outcome") != "skipped"]
+    if decision == "eligible":
+        policy, mid, records = [], [], []
+        for row in rows:
+            p, m, r = row_evidence_parts(row)
+            policy.extend(p)
+            mid.extend(m)
+            records.extend(r)
+        return order_evidence(policy, mid, records, texts)[:5]
+    if decision == "ineligible":
+        fails = [row for row in rows if row.get("outcome") == "fail"]
+        row = smallest_row(fails, texts)
+        if row:
+            return row_evidence(row, texts)[:5]
+        return unique_ids(as_list(sheet.get("status_source_ids")), texts)[:5]
+    bad = [row for row in rows if row.get("outcome") != "pass"]
+    row = smallest_row(bad, texts)
+    if row:
+        return row_evidence(row, texts)[:5]
+    ids = [str(x) for x in as_list(sheet.get("status_source_ids"))]
+    for conflict in as_list(sheet.get("conflicts")):
+        if isinstance(conflict, dict):
+            ids.extend(conflict_sources(conflict))
+    return unique_ids(ids, texts)[:5]
 
 
 def evidence_score(submitted, expected_sets):
@@ -500,12 +862,19 @@ def evidence_score(submitted, expected_sets):
     return best
 
 
-def user_message(question, rule, helpers, documents):
+def user_message(question, sheet, rule, helpers, documents):
     lines = [
         "Question: " + question,
         "",
-        "Rule:",
-        json.dumps(rule, ensure_ascii=False),
+        "Rule sheet:",
+        json.dumps({
+            "rules": sheet.get("rules") or [],
+            "helpers": sheet.get("helpers") or [],
+            "conflicts": sheet.get("conflicts") or [],
+        }, ensure_ascii=False),
+        "",
+        "Check ONLY rule: %s" % (rule.get("rule_id") or ""),
+        json.dumps(public_rule(rule), ensure_ascii=False),
         "",
         "Helpers:",
         json.dumps(helpers, ensure_ascii=False),
@@ -517,10 +886,10 @@ def user_message(question, rule, helpers, documents):
     return "\n".join(lines)
 
 
-def investigate_rule(case, rule, helpers):
-    content = user_message(case["input"]["question"], rule, helpers, case["input"]["documents"])
+def investigate_rule(case, sheet, rule, helpers):
+    content = user_message(case["input"]["question"], sheet, rule, helpers, case["input"]["documents"])
     parsed, usage, raw, stats = call(PROMPT, content)
-    return rule.get("rule_id"), parsed, usage, raw, stats
+    return rule.get("_call_key") or rule.get("rule_id"), parsed, usage, raw, stats
 
 
 def decide_case(case, sheet):
@@ -553,41 +922,35 @@ def decide_case(case, sheet):
             "failed_attempts": [],
         }
 
-    if conflicts:
-        ids = []
-        for rule in as_list(sheet.get("rules")):
-            if isinstance(rule, dict):
-                ids.extend(rule_source_ids(rule))
-        for conflict in conflicts:
-            if isinstance(conflict, dict):
-                for item in as_list(conflict.get("values")):
-                    if isinstance(item, dict) and item.get("source_id") not in (None, ""):
-                        ids.append(str(item.get("source_id")))
-        return {
-            "decision": "insufficient_info",
-            "evidence": unique_ids(ids, texts)[:5],
-            "rule_rows": [],
-            "investigators": {},
-            "problems": problems,
-            "mismatches": mismatches,
-            "usage": {"input_tokens": 0, "output_tokens": 0},
-            "seconds": time.time() - started,
-            "api_calls": 0,
-            "retries": 0,
-            "wait_seconds": 0.0,
-            "failed_attempts": [],
-        }
-
     rules = [r for r in as_list(sheet.get("rules")) if isinstance(r, dict)]
     helpers = sheet.get("helpers") or []
+    work = []
+    used_rules = set()
+    policy_index = 0
+    for conflict in conflicts:
+        if not isinstance(conflict, dict) or not is_policy_conflict(conflict):
+            continue
+        template = find_rule_for_conflict(conflict, rules)
+        if template is not None:
+            used_rules.add(id(template))
+        values = [v for v in as_list(conflict.get("values")) if isinstance(v, dict)]
+        for slot, item in enumerate(values):
+            work.append(make_conflict_rule(template, conflict, item, policy_index, slot))
+        policy_index += 1
+    for rule in rules:
+        if id(rule) not in used_rules:
+            item = dict(rule)
+            item["_call_key"] = str(rule.get("rule_id") or "")
+            work.append(item)
+
     answers = {}
     api_calls = 0
     retries = 0
     wait_seconds = 0.0
     failed_attempts = []
-    if rules:
-        with ThreadPoolExecutor(max(1, len(rules))) as pool:
-            futs = [pool.submit(investigate_rule, case, rule, helpers) for rule in rules]
+    if work:
+        with ThreadPoolExecutor(max(1, len(work))) as pool:
+            futs = [pool.submit(investigate_rule, case, sheet, rule, helpers) for rule in work]
             for fut in futs:
                 rid, parsed, usage, raw, stats = fut.result()
                 answers[str(rid)] = (parsed, usage, raw, stats)
@@ -598,8 +961,8 @@ def decide_case(case, sheet):
                 wait_seconds += (stats or {}).get("wait_seconds", 0) or 0
                 failed_attempts.extend((stats or {}).get("failed") or [])
 
-    for rule in rules:
-        rid = str(rule.get("rule_id") or "")
+    for rule in work:
+        rid = str(rule.get("_call_key") or rule.get("rule_id") or "")
         parsed, usage, raw, stats = answers.get(rid, ({"_error": "missing investigator answer"}, {}, "", {}))
         investigators[rid] = {"raw": raw, "parsed": parsed, "usage": usage, "api": stats}
         if not isinstance(parsed, dict) or "_error" in parsed:
@@ -609,16 +972,24 @@ def decide_case(case, sheet):
             answer = drop_unknown(parsed, texts, problems)
             check_quotes(answer, texts, problems)
             apply_code_verdicts(answer, rule, mismatches)
-        outcome = rule_outcome(answer)
-        rule_rows.append({"rule": rule, "answer": answer, "outcome": outcome})
+        applies = applies_of(answer)
+        outcome = "skipped" if applies == "no" else rule_outcome(answer)
+        rule_rows.append({
+            "rule": rule,
+            "answer": answer,
+            "outcome": outcome,
+            "applies": applies,
+            "alt_group": rule.get("_alt_group"),
+        })
 
-    if any(row["outcome"] == "fail" for row in rule_rows):
+    decided = effective_rows(rule_rows)
+    if any(row["outcome"] == "fail" for row in decided):
         decision = "ineligible"
-    elif any(row["outcome"] != "pass" for row in rule_rows):
+    elif any(row["outcome"] != "pass" for row in decided):
         decision = "insufficient_info"
     else:
         decision = "eligible"
-    evidence = build_evidence(decision, sheet, rule_rows, texts)
+    evidence = build_evidence(decision, sheet, decided, texts)
     return {
         "decision": decision,
         "evidence": evidence,
