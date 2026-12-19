@@ -1,0 +1,771 @@
+"""Run the Investigator on saved Policy Agent rule sheets and score the decisions.
+Reads ANTHROPIC_API_KEY and ANTHROPIC_MODEL from .env (or the terminal).
+Does not call the Policy Agent. Rule sheets come from results/policy_176.json and
+results/policy_threats.json.
+
+  python tools/investigator_all.py
+  python tools/investigator_all.py --file "tests/klymb_threat*_cases.json" --name inv_threats
+  python tools/investigator_all.py --name inv_176
+  python tools/investigator_all.py --failed --name inv_threats
+  python tools/investigator_all.py R1.01 R2.01
+"""
+import ast, glob, json, os, re, sys, time, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+env_path = os.path.join(ROOT, ".env")
+if os.path.exists(env_path):
+    for line in open(env_path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"'))
+KEY, MODEL = os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("ANTHROPIC_MODEL")
+if not KEY or not MODEL:
+    sys.exit("Set ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env first.")
+
+PROMPT = open(os.path.join(ROOT, "prompts", "investigator.txt"), encoding="utf-8").read()
+OUT_DIR = os.path.join(ROOT, "results")
+os.makedirs(OUT_DIR, exist_ok=True)
+CASE_WORKERS = 3
+RETRY_STATUS = (429, 500, 502, 503, 529)
+SHEET_FILES = [
+    os.path.join(OUT_DIR, "policy_176.json"),
+    os.path.join(OUT_DIR, "policy_threats.json"),
+]
+STATUS_DECISION = {
+    "no_policy": "insufficient_info",
+    "draft_only": "insufficient_info",
+    "old_policy_only": "insufficient_info",
+    "cancelled": "ineligible",
+}
+CALC_OK = re.compile(r"^[0-9.+\-*/() ]+$")
+NUM_OPS = {">=", ">", "<=", "<", "=", "==", "!="}
+
+
+def expand_files(patterns):
+    found = []
+    seen = set()
+    for pattern in patterns:
+        candidates = [pattern]
+        if not os.path.isabs(pattern):
+            candidates.append(os.path.join(ROOT, pattern))
+        matches = []
+        for candidate in candidates:
+            matches.extend(glob.glob(candidate))
+        matches = sorted(set(os.path.normpath(m) for m in matches if os.path.isfile(m)))
+        if not matches:
+            sys.exit("No files matched: %s" % pattern)
+        for path in matches:
+            key = os.path.normcase(os.path.abspath(path))
+            if key not in seen:
+                seen.add(key)
+                found.append(path)
+    return found
+
+
+def load_cases(paths):
+    cases = []
+    source = {}
+    first_file = {}
+    for path in paths:
+        data = json.load(open(path, encoding="utf-8"))
+        label = os.path.basename(path)
+        for case in data:
+            tid = case["test_id"]
+            if tid in first_file:
+                print("Warning: duplicate test_id %s in %s; keeping the first from %s" % (
+                    tid, label, first_file[tid]))
+                continue
+            first_file[tid] = label
+            source[tid] = label
+            cases.append(case)
+    return cases, source
+
+
+def load_sheets():
+    sheets = {}
+    for path in SHEET_FILES:
+        if not os.path.exists(path):
+            print("Warning: saved rule sheets not found: %s" % path)
+            continue
+        data = json.load(open(path, encoding="utf-8"))
+        for tid, row in data.items():
+            if tid not in sheets and isinstance(row, dict):
+                sheets[tid] = row.get("output") if isinstance(row.get("output"), dict) else row
+    return sheets
+
+
+args = sys.argv[1:]
+run_name = "investigator_last"
+file_patterns = []
+rest = []
+i = 0
+while i < len(args):
+    if args[i] == "--name":
+        if i + 1 >= len(args):
+            sys.exit("Give a name after --name.")
+        run_name = args[i + 1]
+        i += 2
+    elif args[i] == "--file":
+        i += 1
+        start = i
+        while i < len(args) and not args[i].startswith("--"):
+            file_patterns.append(args[i])
+            i += 1
+        if i == start:
+            sys.exit("Give one or more file paths or glob patterns after --file.")
+    else:
+        rest.append(args[i])
+        i += 1
+
+if file_patterns:
+    case_files = expand_files(file_patterns)
+else:
+    case_files = [os.path.join(ROOT, "tests", "all_test_cases.json")]
+CASES, CASE_FILE = load_cases(case_files)
+SHEETS = load_sheets()
+LAST = os.path.join(OUT_DIR, run_name + ".json")
+
+if "--failed" in rest:
+    prev = json.load(open(LAST, encoding="utf-8")) if os.path.exists(LAST) else {}
+    want = {t for t, r in prev.items() if r.get("problems") or r.get("failed")}
+    todo = [c for c in CASES if c["test_id"] in want]
+elif "--part" in rest:
+    p = rest[rest.index("--part") + 1]
+    todo = [c for c in CASES if c["test_id"].startswith(p + ".")]
+elif [a for a in rest if not a.startswith("--")]:
+    want_ids = set(a for a in rest if not a.startswith("--"))
+    todo = [c for c in CASES if c["test_id"] in want_ids]
+else:
+    todo = CASES
+if not todo:
+    sys.exit("No cases selected.")
+
+
+def collapse(text):
+    return re.sub(r"\s+", " ", str(text or "")).strip()
+
+
+def norm_quote(text):
+    return collapse(text).lower()
+
+
+def parse_model_json(raw):
+    text = str(raw or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.I)
+        text = re.sub(r"\s*```$", "", text)
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError("no JSON object in model text")
+    return json.loads(text[start:end + 1])
+
+
+def extract_text(data):
+    parts = []
+    for item in data.get("content") or []:
+        if isinstance(item, dict) and item.get("type") == "text":
+            parts.append(item.get("text") or "")
+    return "".join(parts)
+
+
+def call(system, user_content):
+    body = {
+        "model": MODEL,
+        "max_tokens": 4000,
+        "system": system,
+        "messages": [{"role": "user", "content": user_content}],
+    }
+    usage = {}
+    last_error = "unknown error"
+    raw = ""
+    stats = {"calls": 1, "retries": 0, "wait_seconds": 0.0, "failed": []}
+    for attempt in range(4):
+        req = urllib.request.Request(
+            "https://api.anthropic.com/v1/messages",
+            data=json.dumps(body).encode(),
+            headers={
+                "x-api-key": KEY,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = json.load(r)
+            usage = data.get("usage") or {}
+            raw = extract_text(data)
+            return parse_model_json(raw), usage, raw, stats
+        except urllib.error.HTTPError as e:
+            last_error = "HTTP %s: %s" % (e.code, e.read().decode()[:300])
+            label = str(e.code)
+            if e.code in RETRY_STATUS and attempt < 3:
+                wait = 5 * (attempt + 1)
+                stats["failed"].append({"error": label, "wait_seconds": wait})
+                stats["retries"] += 1
+                stats["wait_seconds"] += wait
+                time.sleep(wait)
+                continue
+            stats["failed"].append({"error": label, "wait_seconds": 0})
+            return {"_error": last_error}, usage, raw, stats
+        except Exception as e:
+            last_error = str(e)
+            label = last_error
+            if attempt < 3:
+                wait = 5 * (attempt + 1)
+                stats["failed"].append({"error": label, "wait_seconds": wait})
+                stats["retries"] += 1
+                stats["wait_seconds"] += wait
+                time.sleep(wait)
+                continue
+            stats["failed"].append({"error": label, "wait_seconds": 0})
+            return {"_error": last_error}, usage, raw, stats
+    return {"_error": last_error}, usage, raw, stats
+
+
+def as_list(value):
+    if isinstance(value, list):
+        return value
+    if value in (None, ""):
+        return []
+    return [value]
+
+
+def parse_number(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip()
+    if not text:
+        return None
+    if re.fullmatch(r"-?\d+,\d+", text):
+        text = text.replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def safe_calc(expr):
+    text = str(expr or "").strip()
+    if not text or not CALC_OK.fullmatch(text):
+        return None
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError:
+        return None
+    allowed = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Add, ast.Sub,
+               ast.Mult, ast.Div, ast.USub, ast.UAdd, ast.Load)
+    for node in ast.walk(tree):
+        if not isinstance(node, allowed):
+            return None
+        if isinstance(node, ast.Constant) and not isinstance(node.value, (int, float)):
+            return None
+    try:
+        result = eval(compile(tree, "<calc>", "eval"), {"__builtins__": {}}, {})
+    except Exception:
+        return None
+    if isinstance(result, bool) or not isinstance(result, (int, float)):
+        return None
+    return float(result)
+
+
+def compare(op, left, right):
+    if op == ">=":
+        return left >= right
+    if op == ">":
+        return left > right
+    if op == "<=":
+        return left <= right
+    if op == "<":
+        return left < right
+    if op in ("=", "=="):
+        return left == right
+    if op == "!=":
+        return left != right
+    return None
+
+
+def known_id(did, texts):
+    return did not in (None, "") and str(did) in texts
+
+
+def drop_unknown(answer, texts, problems):
+    if not isinstance(answer, dict):
+        return answer
+    for cand in as_list(answer.get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        kept_values = []
+        for item in as_list(cand.get("values")):
+            if not isinstance(item, dict):
+                continue
+            sid = item.get("source_id")
+            if sid not in (None, "") and not known_id(sid, texts):
+                problems.append("unknown id %s" % sid)
+                continue
+            kept_values.append(item)
+        cand["values"] = kept_values
+        kept_gaps = []
+        for gid in as_list(cand.get("gap_ids")):
+            if known_id(gid, texts):
+                kept_gaps.append(str(gid))
+            elif gid not in (None, ""):
+                problems.append("unknown id %s" % gid)
+        cand["gap_ids"] = kept_gaps
+    for key in ("doubt_ids", "used_helper_ids"):
+        kept = []
+        for did in as_list(answer.get(key)):
+            if known_id(did, texts):
+                kept.append(str(did))
+            elif did not in (None, ""):
+                problems.append("unknown id %s" % did)
+        answer[key] = kept
+    kept_ignored = []
+    for item in as_list(answer.get("ignored")):
+        if not isinstance(item, dict):
+            continue
+        did = item.get("id")
+        if did in (None, "") or known_id(did, texts):
+            kept_ignored.append(item)
+        else:
+            problems.append("unknown id %s" % did)
+    answer["ignored"] = kept_ignored
+    return answer
+
+
+def check_quotes(answer, texts, problems):
+    for cand in as_list(answer.get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        for item in as_list(cand.get("values")):
+            if not isinstance(item, dict):
+                continue
+            sid = str(item.get("source_id") or "")
+            quote = item.get("quote") or ""
+            if sid not in texts or not quote or norm_quote(quote) not in norm_quote(texts[sid]):
+                problems.append("quote not found | quote: %s | text: %s" % (
+                    quote, collapse(texts.get(sid, ""))[:120]))
+
+
+def apply_code_verdicts(answer, rule, mismatches):
+    op = str(rule.get("operator") or "").strip()
+    rule_num = parse_number(rule.get("value"))
+    numeric = op in NUM_OPS and rule_num is not None
+    for cand in as_list(answer.get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        for item in as_list(cand.get("values")):
+            if not isinstance(item, dict):
+                continue
+            calc = item.get("calc")
+            number = None
+            if calc not in (None, "", "null"):
+                number = safe_calc(calc)
+            elif parse_number(item.get("value")) is not None:
+                number = parse_number(item.get("value"))
+            item["_number"] = number
+            if numeric and number is not None:
+                code_verdict = "pass" if compare(op, number, rule_num) else "fail"
+                ai_verdict = str(item.get("verdict") or "")
+                if ai_verdict != code_verdict:
+                    mismatches.append("%s AI %s code %s" % (rule.get("rule_id"), ai_verdict, code_verdict))
+                item["verdict"] = code_verdict
+
+
+def candidate_outcome(cand):
+    status = str(cand.get("status") or "")
+    verdicts = [str(v.get("verdict") or "") for v in as_list(cand.get("values")) if isinstance(v, dict)]
+    if status in ("pending", "missing"):
+        return "missing"
+    if not verdicts or any(v == "unknown" or v == "" for v in verdicts):
+        return "unclear"
+    if status == "conflict" and len(set(verdicts)) == 1 and verdicts[0] in ("pass", "fail"):
+        return verdicts[0]
+    if "pass" in verdicts and "fail" in verdicts:
+        return "conflict"
+    if all(v == "pass" for v in verdicts):
+        return "pass"
+    if all(v == "fail" for v in verdicts):
+        return "fail"
+    return "unclear"
+
+
+def rule_outcome(answer):
+    if not isinstance(answer, dict) or "_error" in answer:
+        return "unclear"
+    outcomes = []
+    for cand in as_list(answer.get("candidates")):
+        if isinstance(cand, dict):
+            outcomes.append(candidate_outcome(cand))
+    if not outcomes:
+        outcome = "missing"
+    elif len(outcomes) == 1:
+        outcome = outcomes[0]
+    elif len(set(outcomes)) == 1 and outcomes[0] in ("pass", "fail"):
+        outcome = outcomes[0]
+    elif len(set(outcomes)) == 1:
+        outcome = outcomes[0]
+    else:
+        outcome = "ambiguous"
+    if as_list(answer.get("doubt_ids")):
+        return "doubt"
+    return outcome
+
+
+def unique_ids(ids, texts):
+    seen = []
+    for did in ids:
+        did = str(did)
+        if did in texts and did not in seen:
+            seen.append(did)
+    return seen
+
+
+def rule_source_ids(rule):
+    return [str(x) for x in as_list(rule.get("source_ids")) if x not in (None, "")]
+
+
+def value_ids(answer, verdict=None):
+    ids = []
+    for cand in as_list((answer or {}).get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        for item in as_list(cand.get("values")):
+            if not isinstance(item, dict):
+                continue
+            if verdict is None or str(item.get("verdict") or "") == verdict:
+                if item.get("source_id") not in (None, ""):
+                    ids.append(str(item.get("source_id")))
+    return ids
+
+
+def gap_ids(answer):
+    ids = []
+    for cand in as_list((answer or {}).get("candidates")):
+        if isinstance(cand, dict):
+            ids.extend(str(x) for x in as_list(cand.get("gap_ids")) if x not in (None, ""))
+    return ids
+
+
+def build_evidence(decision, sheet, rule_rows, texts):
+    policy, records = [], []
+    if decision == "eligible":
+        for row in rule_rows:
+            policy.extend(rule_source_ids(row["rule"]))
+            records.extend(value_ids(row["answer"], "pass"))
+            records.extend(str(x) for x in as_list((row["answer"] or {}).get("used_helper_ids")))
+    elif decision == "ineligible":
+        row = next((r for r in rule_rows if r["outcome"] == "fail"), None)
+        if row:
+            policy.extend(rule_source_ids(row["rule"]))
+            records.extend(value_ids(row["answer"], "fail"))
+            records.extend(str(x) for x in as_list((row["answer"] or {}).get("used_helper_ids")))
+        else:
+            policy.extend(str(x) for x in as_list(sheet.get("status_source_ids")))
+    else:
+        row = next((r for r in rule_rows if r["outcome"] != "pass"), None)
+        if row:
+            policy.extend(rule_source_ids(row["rule"]))
+            records.extend(gap_ids(row["answer"]))
+            records.extend(value_ids(row["answer"]))
+            records.extend(str(x) for x in as_list((row["answer"] or {}).get("doubt_ids")))
+            records.extend(str(x) for x in as_list((row["answer"] or {}).get("used_helper_ids")))
+        else:
+            policy.extend(str(x) for x in as_list(sheet.get("status_source_ids")))
+            for conflict in as_list(sheet.get("conflicts")):
+                if isinstance(conflict, dict):
+                    for item in as_list(conflict.get("values")):
+                        if isinstance(item, dict) and item.get("source_id") not in (None, ""):
+                            policy.append(str(item.get("source_id")))
+    ordered = unique_ids(policy, texts) + [d for d in unique_ids(records, texts) if d not in unique_ids(policy, texts)]
+    return ordered[:5]
+
+
+def evidence_score(submitted, expected_sets):
+    best = 0.0
+    submitted = list(submitted or [])
+    for expected in expected_sets:
+        expected = [str(x) for x in (expected or [])]
+        denom = len(submitted) + len(expected)
+        if denom == 0:
+            score = 60.0
+        else:
+            matching = len(set(submitted) & set(expected))
+            score = 60.0 * matching / denom
+        if score > best:
+            best = score
+    return best
+
+
+def user_message(question, rule, helpers, documents):
+    lines = [
+        "Question: " + question,
+        "",
+        "Rule:",
+        json.dumps(rule, ensure_ascii=False),
+        "",
+        "Helpers:",
+        json.dumps(helpers, ensure_ascii=False),
+        "",
+        "Documents:",
+    ]
+    for doc in documents:
+        lines.append("%s: %s" % (doc.get("id"), doc.get("text")))
+    return "\n".join(lines)
+
+
+def investigate_rule(case, rule, helpers):
+    content = user_message(case["input"]["question"], rule, helpers, case["input"]["documents"])
+    parsed, usage, raw, stats = call(PROMPT, content)
+    return rule.get("rule_id"), parsed, usage, raw, stats
+
+
+def decide_case(case, sheet):
+    texts = {d["id"]: d["text"] for d in case["input"]["documents"]}
+    status = str(sheet.get("status") or "")
+    conflicts = [c for c in as_list(sheet.get("conflicts")) if c]
+    problems = []
+    mismatches = []
+    rule_rows = []
+    investigators = {}
+    usage_in = 0
+    usage_out = 0
+    started = time.time()
+
+    if status != "ok":
+        decision = STATUS_DECISION.get(status, "insufficient_info")
+        evidence = unique_ids(as_list(sheet.get("status_source_ids")), texts)[:5]
+        return {
+            "decision": decision,
+            "evidence": evidence,
+            "rule_rows": [],
+            "investigators": {},
+            "problems": problems,
+            "mismatches": mismatches,
+            "usage": {"input_tokens": 0, "output_tokens": 0},
+            "seconds": time.time() - started,
+            "api_calls": 0,
+            "retries": 0,
+            "wait_seconds": 0.0,
+            "failed_attempts": [],
+        }
+
+    if conflicts:
+        ids = []
+        for conflict in conflicts:
+            if isinstance(conflict, dict):
+                for item in as_list(conflict.get("values")):
+                    if isinstance(item, dict) and item.get("source_id") not in (None, ""):
+                        ids.append(str(item.get("source_id")))
+        return {
+            "decision": "insufficient_info",
+            "evidence": unique_ids(ids, texts)[:5],
+            "rule_rows": [],
+            "investigators": {},
+            "problems": problems,
+            "mismatches": mismatches,
+            "usage": {"input_tokens": 0, "output_tokens": 0},
+            "seconds": time.time() - started,
+            "api_calls": 0,
+            "retries": 0,
+            "wait_seconds": 0.0,
+            "failed_attempts": [],
+        }
+
+    rules = [r for r in as_list(sheet.get("rules")) if isinstance(r, dict)]
+    helpers = sheet.get("helpers") or []
+    answers = {}
+    api_calls = 0
+    retries = 0
+    wait_seconds = 0.0
+    failed_attempts = []
+    if rules:
+        with ThreadPoolExecutor(max(1, len(rules))) as pool:
+            futs = [pool.submit(investigate_rule, case, rule, helpers) for rule in rules]
+            for fut in futs:
+                rid, parsed, usage, raw, stats = fut.result()
+                answers[str(rid)] = (parsed, usage, raw, stats)
+                usage_in += (usage or {}).get("input_tokens", 0) or 0
+                usage_out += (usage or {}).get("output_tokens", 0) or 0
+                api_calls += (stats or {}).get("calls", 0) or 0
+                retries += (stats or {}).get("retries", 0) or 0
+                wait_seconds += (stats or {}).get("wait_seconds", 0) or 0
+                failed_attempts.extend((stats or {}).get("failed") or [])
+
+    for rule in rules:
+        rid = str(rule.get("rule_id") or "")
+        parsed, usage, raw, stats = answers.get(rid, ({"_error": "missing investigator answer"}, {}, "", {}))
+        investigators[rid] = {"raw": raw, "parsed": parsed, "usage": usage, "api": stats}
+        if not isinstance(parsed, dict) or "_error" in parsed:
+            problems.append("investigator failed for %s: %s" % (rid, (parsed or {}).get("_error")))
+            answer = {"candidates": [], "doubt_ids": [], "used_helper_ids": [], "notes": "call failed"}
+        else:
+            answer = drop_unknown(parsed, texts, problems)
+            check_quotes(answer, texts, problems)
+            apply_code_verdicts(answer, rule, mismatches)
+        outcome = rule_outcome(answer)
+        rule_rows.append({"rule": rule, "answer": answer, "outcome": outcome})
+
+    if any(row["outcome"] == "fail" for row in rule_rows):
+        decision = "ineligible"
+    elif any(row["outcome"] != "pass" for row in rule_rows):
+        decision = "insufficient_info"
+    else:
+        decision = "eligible"
+    evidence = build_evidence(decision, sheet, rule_rows, texts)
+    return {
+        "decision": decision,
+        "evidence": evidence,
+        "rule_rows": rule_rows,
+        "investigators": investigators,
+        "problems": problems,
+        "mismatches": mismatches,
+        "usage": {"input_tokens": usage_in, "output_tokens": usage_out},
+        "seconds": time.time() - started,
+        "api_calls": api_calls,
+        "retries": retries,
+        "wait_seconds": wait_seconds,
+        "failed_attempts": failed_attempts,
+    }
+
+
+def score_case(case, decision, evidence):
+    exp = case["expected"]
+    sets = [exp.get("evidence") or []]
+    for alt in exp.get("accepted_alternatives") or []:
+        sets.append(alt or [])
+    points = 40.0 if decision == exp.get("decision") else 0.0
+    points += evidence_score(evidence, sets)
+    return points
+
+
+def rule_line(row):
+    bits = []
+    for cand in as_list((row["answer"] or {}).get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        vals = []
+        for item in as_list(cand.get("values")):
+            if isinstance(item, dict):
+                vals.append("%s/%s" % (item.get("value"), item.get("verdict")))
+        bits.append("%s [%s] %s" % (cand.get("student"), cand.get("status"), ", ".join(vals) or "-"))
+    notes = str((row["answer"] or {}).get("notes") or "")
+    return "%s | %s | %s | %s" % (row["rule"].get("rule_id"), row["outcome"], "; ".join(bits) or "-", notes)
+
+
+def run_case(case):
+    tid = case["test_id"]
+    sheet = SHEETS.get(tid)
+    if not isinstance(sheet, dict) or "_error" in sheet:
+        print("Warning: no saved rule sheet for %s; skipping." % tid)
+        return tid, None
+    result = decide_case(case, sheet)
+    score = score_case(case, result["decision"], result["evidence"])
+    decision_ok = result["decision"] == case["expected"].get("decision")
+    problems = list(result["problems"])
+    if not decision_ok:
+        problems.append("decision %s, expected %s" % (result["decision"], case["expected"].get("decision")))
+    if score < 100:
+        problems.append("score %.1f" % score)
+    saved_rows = []
+    for row in result["rule_rows"]:
+        saved_rows.append({
+            "rule_id": row["rule"].get("rule_id"),
+            "outcome": row["outcome"],
+            "answer": row["answer"],
+        })
+    return tid, {
+        "decision": result["decision"],
+        "evidence": result["evidence"],
+        "score": score,
+        "seconds": result["seconds"],
+        "decision_ok": decision_ok,
+        "problems": problems,
+        "failed": (not decision_ok) or score < 100 or bool(result["problems"]),
+        "mismatches": result["mismatches"],
+        "id_quote_problems": len(result["problems"]),
+        "usage": result["usage"],
+        "api_calls": result["api_calls"],
+        "retries": result["retries"],
+        "wait_seconds": result["wait_seconds"],
+        "failed_attempts": result["failed_attempts"],
+        "rules": saved_rows,
+        "investigators": result["investigators"],
+        "expected": case["expected"],
+        "why": case.get("why") or "",
+    }
+
+
+ready = []
+for case in todo:
+    sheet = SHEETS.get(case["test_id"])
+    if not isinstance(sheet, dict) or "_error" in sheet:
+        print("Warning: no saved rule sheet for %s; skipping." % case["test_id"])
+        continue
+    ready.append(case)
+if not ready:
+    sys.exit("No cases with saved rule sheets.")
+
+print("Model: %s" % MODEL)
+print("Running %d case(s) on %s with %d at a time..." % (len(ready), MODEL, CASE_WORKERS))
+results = {}
+with ThreadPoolExecutor(CASE_WORKERS) as ex:
+    for tid, res in ex.map(run_case, ready):
+        if res is None:
+            continue
+        results[tid] = res
+        print("%s  %s  %.1f  %.1fs  calls %d  retries %d" % (
+            tid, "PASS" if res["decision_ok"] else "FAIL", res["score"], res["seconds"],
+            res["api_calls"], res["retries"]))
+
+prev = json.load(open(LAST, encoding="utf-8")) if os.path.exists(LAST) else {}
+prev.update(results)
+json.dump(prev, open(LAST, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+print()
+file_order = []
+for case in ready:
+    label = CASE_FILE[case["test_id"]]
+    if label not in file_order:
+        file_order.append(label)
+for label in file_order:
+    ids = [c["test_id"] for c in ready if CASE_FILE[c["test_id"]] == label and c["test_id"] in results]
+    right = sum(1 for tid in ids if results[tid]["decision_ok"])
+    avg = sum(results[tid]["score"] for tid in ids) / len(ids) if ids else 0
+    print("%s: %d/%d decisions, average score %.1f" % (label, right, len(ids), avg))
+
+n = len(results)
+right = sum(1 for r in results.values() if r["decision_ok"])
+avg_score = sum(r["score"] for r in results.values()) / n if n else 0
+avg_sec = sum(r["seconds"] for r in results.values()) / n if n else 0
+max_sec = max((r["seconds"] for r in results.values()), default=0)
+mismatches = sum(len(r["mismatches"]) for r in results.values())
+id_quote = sum(r["id_quote_problems"] for r in results.values())
+tin = sum((r["usage"] or {}).get("input_tokens", 0) or 0 for r in results.values())
+tout = sum((r["usage"] or {}).get("output_tokens", 0) or 0 for r in results.values())
+print("DECISIONS %d / %d | average score %.1f | seconds avg %.1f max %.1f | mismatches %d | id/quote problems %d | tokens IN %d / OUT %d" % (
+    right, n, avg_score, avg_sec, max_sec, mismatches, id_quote, tin, tout))
+total_retries = sum(r.get("retries", 0) or 0 for r in results.values())
+error_counts = {}
+for r in results.values():
+    for item in r.get("failed_attempts") or []:
+        label = str((item or {}).get("error") or "error")
+        error_counts[label] = error_counts.get(label, 0) + 1
+error_text = ", ".join("%s x%d" % (label, error_counts[label]) for label in sorted(error_counts)) or "none"
+print("retries %d | errors %s" % (total_retries, error_text))
+
+for tid in [c["test_id"] for c in ready if c["test_id"] in results]:
+    res = results[tid]
+    if res["decision_ok"] and res["score"] >= 100:
+        continue
+    case = next(c for c in CASES if c["test_id"] == tid)
+    print("\n%s" % tid)
+    print("   expected %s %s" % (case["expected"].get("decision"), case["expected"].get("evidence")))
+    print("   ours %s %s" % (res["decision"], res["evidence"]))
+    print("   why: " + (case.get("why") or ""))
+    for row in res["rules"]:
+        print("   " + rule_line({"rule": {"rule_id": row["rule_id"]}, "outcome": row["outcome"], "answer": row["answer"]}))
+print("\nFull outputs saved in results/%s.json" % run_name)
