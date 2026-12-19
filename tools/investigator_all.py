@@ -23,6 +23,8 @@ if os.path.exists(env_path):
 KEY, MODEL = os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("ANTHROPIC_MODEL")
 if not KEY or not MODEL:
     sys.exit("Set ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env first.")
+SKEPTIC_MODEL = (os.environ.get("SKEPTIC_MODEL") or "").strip() or MODEL
+SKEPTIC_EFFORT = (os.environ.get("SKEPTIC_EFFORT") or "").strip()
 
 PROMPT = open(os.path.join(ROOT, "prompts", "investigator.txt"), encoding="utf-8").read()
 OUT_DIR = os.path.join(ROOT, "results")
@@ -99,6 +101,7 @@ def load_sheets():
 args = sys.argv[1:]
 run_name = "investigator_last"
 file_patterns = []
+USE_SKEPTIC = False
 rest = []
 i = 0
 while i < len(args):
@@ -107,6 +110,9 @@ while i < len(args):
             sys.exit("Give a name after --name.")
         run_name = args[i + 1]
         i += 2
+    elif args[i] == "--skeptic":
+        USE_SKEPTIC = True
+        i += 1
     elif args[i] == "--file":
         i += 1
         start = i
@@ -141,6 +147,12 @@ else:
     todo = CASES
 if not todo:
     sys.exit("No cases selected.")
+SKEPTIC_PROMPT = ""
+if USE_SKEPTIC:
+    skeptic_path = os.path.join(ROOT, "prompts", "skeptic.txt")
+    if not os.path.exists(skeptic_path):
+        sys.exit("Missing prompts/skeptic.txt")
+    SKEPTIC_PROMPT = open(skeptic_path, encoding="utf-8").read()
 
 
 def collapse(text):
@@ -177,6 +189,63 @@ def call(system, user_content):
         "system": system,
         "messages": [{"role": "user", "content": user_content}],
     }
+    usage = {}
+    last_error = "unknown error"
+    raw = ""
+    stats = {"calls": 1, "retries": 0, "wait_seconds": 0.0, "failed": []}
+    for attempt in range(4):
+        req = urllib.request.Request(
+            "https://api.anthropic.com/v1/messages",
+            data=json.dumps(body).encode(),
+            headers={
+                "x-api-key": KEY,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.load(r)
+            usage = data.get("usage") or {}
+            raw = extract_text(data)
+            return parse_model_json(raw), usage, raw, stats
+        except urllib.error.HTTPError as e:
+            last_error = "HTTP %s: %s" % (e.code, e.read().decode()[:300])
+            label = str(e.code)
+            if e.code in RETRY_STATUS and attempt < 3:
+                wait = 5 * (attempt + 1)
+                stats["failed"].append({"error": label, "wait_seconds": wait})
+                stats["retries"] += 1
+                stats["wait_seconds"] += wait
+                time.sleep(wait)
+                continue
+            stats["failed"].append({"error": label, "wait_seconds": 0})
+            return {"_error": last_error}, usage, raw, stats
+        except Exception as e:
+            last_error = str(e)
+            label = last_error
+            if attempt < 3:
+                wait = 5 * (attempt + 1)
+                stats["failed"].append({"error": label, "wait_seconds": wait})
+                stats["retries"] += 1
+                stats["wait_seconds"] += wait
+                time.sleep(wait)
+                continue
+            stats["failed"].append({"error": label, "wait_seconds": 0})
+            return {"_error": last_error}, usage, raw, stats
+    return {"_error": last_error}, usage, raw, stats
+
+
+def skeptic_call(system, user_content):
+    body = {
+        "model": SKEPTIC_MODEL,
+        "max_tokens": 16000 if SKEPTIC_EFFORT else 4000,
+        "system": system,
+        "messages": [{"role": "user", "content": user_content}],
+    }
+    if SKEPTIC_EFFORT:
+        body["thinking"] = {"type": "adaptive"}
+        body["output_config"] = {"effort": SKEPTIC_EFFORT}
     usage = {}
     last_error = "unknown error"
     raw = ""
@@ -951,10 +1020,171 @@ def user_message(question, sheet, rule, helpers, documents):
     return "\n".join(lines)
 
 
-def investigate_rule(case, sheet, rule, helpers):
+def investigate_rule(case, sheet, rule, helpers, extra_line=None):
     content = user_message(case["input"]["question"], sheet, rule, helpers, case["input"]["documents"])
+    if extra_line:
+        content = content + "\n" + extra_line
     parsed, usage, raw, stats = call(PROMPT, content)
     return rule.get("_call_key") or rule.get("rule_id"), parsed, usage, raw, stats
+
+
+def add_stats(totals, usage, stats):
+    totals["usage_in"] += (usage or {}).get("input_tokens", 0) or 0
+    totals["usage_out"] += (usage or {}).get("output_tokens", 0) or 0
+    totals["api_calls"] += (stats or {}).get("calls", 0) or 0
+    totals["retries"] += (stats or {}).get("retries", 0) or 0
+    totals["wait_seconds"] += (stats or {}).get("wait_seconds", 0) or 0
+    totals["failed_attempts"].extend((stats or {}).get("failed") or [])
+
+
+def answer_without_ignored(answer):
+    if not isinstance(answer, dict):
+        return answer
+    cleaned = dict(answer)
+    cleaned.pop("ignored", None)
+    return cleaned
+
+
+def sheet_rule_ids(sheet):
+    ids = set()
+    for rule in as_list((sheet or {}).get("rules")):
+        if isinstance(rule, dict) and rule.get("rule_id") not in (None, ""):
+            ids.add(str(rule.get("rule_id")))
+    return ids
+
+
+def clean_flags(parsed, sheet, texts):
+    flags = []
+    known_rules = sheet_rule_ids(sheet)
+    if not isinstance(parsed, dict):
+        return flags
+    for item in as_list(parsed.get("flags")):
+        if not isinstance(item, dict):
+            continue
+        rid = str(item.get("rule_id") or "")
+        if rid not in known_rules:
+            continue
+        docs = []
+        for did in as_list(item.get("doc_ids")):
+            if known_id(did, texts):
+                docs.append(str(did))
+        flags.append({
+            "rule_id": rid,
+            "problem": str(item.get("problem") or ""),
+            "doc_ids": docs,
+        })
+    return flags
+
+
+def deciding_policy_ids(decision, decided, texts):
+    rows = [row for row in decided if row.get("outcome") != "skipped"]
+    ids = []
+    if decision == "eligible":
+        for row in rows:
+            for rule in cited_rules_of(row):
+                ids.extend(rule_source_ids(rule))
+    elif decision == "ineligible":
+        fails = [row for row in rows if row.get("outcome") == "fail"]
+        row = smallest_row(fails, texts)
+        if row:
+            for rule in cited_rules_of(row):
+                ids.extend(rule_source_ids(rule))
+    else:
+        bad = [row for row in rows if row.get("outcome") != "pass"]
+        row = smallest_row(bad, texts)
+        if row:
+            for rule in cited_rules_of(row):
+                ids.extend(rule_source_ids(rule))
+    return ids
+
+
+def finalize_evidence(evidence, sheet, decision, decided, texts, documents):
+    evidence = list(evidence or [])
+    status = str((sheet or {}).get("status") or "")
+    if status == "ok":
+        rule_sources = []
+        for rule in as_list(sheet.get("rules")):
+            if isinstance(rule, dict):
+                rule_sources.extend(rule_source_ids(rule))
+        if not any(sid in evidence for sid in rule_sources):
+            evidence = deciding_policy_ids(decision, decided or [], texts) + evidence
+    evidence = unique_ids(evidence, texts)[:5]
+    if not evidence:
+        rules = [r for r in as_list((sheet or {}).get("rules")) if isinstance(r, dict)]
+        if rules:
+            evidence = unique_ids(rule_source_ids(rules[0]), texts)[:5]
+        if not evidence and documents:
+            first = documents[0].get("id")
+            if first not in (None, ""):
+                evidence = [str(first)]
+    return evidence
+
+
+def skeptic_message(case, sheet, investigators, decision, evidence):
+    lines = [
+        "Question: " + case["input"]["question"],
+        "",
+        "Documents:",
+    ]
+    for doc in case["input"]["documents"]:
+        lines.append("%s: %s" % (doc.get("id"), doc.get("text")))
+    lines.extend([
+        "",
+        "Rule sheet:",
+        json.dumps({
+            "rules": sheet.get("rules") or [],
+            "helpers": sheet.get("helpers") or [],
+            "conflicts": sheet.get("conflicts") or [],
+            "status": sheet.get("status"),
+            "status_source_ids": sheet.get("status_source_ids") or [],
+        }, ensure_ascii=False),
+        "",
+        "Investigator answers:",
+    ])
+    for rid, item in investigators.items():
+        parsed = (item or {}).get("parsed")
+        lines.append("%s: %s" % (rid, json.dumps(answer_without_ignored(parsed), ensure_ascii=False)))
+    lines.extend([
+        "",
+        "Draft decision: %s" % decision,
+        "Draft evidence: %s" % json.dumps(evidence, ensure_ascii=False),
+    ])
+    return "\n".join(lines)
+
+
+def rows_from_answers(work, answers, sheet, texts, problems, mismatches):
+    investigators = {}
+    rule_rows = []
+    for rule in work:
+        rid = str(rule.get("_call_key") or rule.get("rule_id") or "")
+        parsed, usage, raw, stats = answers.get(rid, ({"_error": "missing investigator answer"}, {}, "", {}))
+        investigators[rid] = {"raw": raw, "parsed": parsed, "usage": usage, "api": stats}
+        if not isinstance(parsed, dict) or "_error" in parsed:
+            problems.append("investigator failed for %s: %s" % (rid, (parsed or {}).get("_error")))
+            answer = {"candidates": [], "doubt_ids": [], "used_helper_ids": [], "notes": "call failed"}
+        else:
+            answer = drop_unknown(parsed, texts, problems)
+            check_quotes(answer, texts, problems)
+            apply_code_verdicts(answer, rule, mismatches)
+        applies = applies_of(answer)
+        outcome = "skipped" if applies == "no" else rule_outcome(answer)
+        rule_rows.append({
+            "rule": rule,
+            "answer": answer,
+            "outcome": outcome,
+            "applies": applies,
+            "replaced_by": replaced_by_of(answer),
+            "alt_group": rule.get("_alt_group"),
+        })
+    decided = effective_rows(rule_rows)
+    if any(row["outcome"] == "fail" for row in decided):
+        decision = "ineligible"
+    elif any(row["outcome"] != "pass" for row in decided):
+        decision = "insufficient_info"
+    else:
+        decision = "eligible"
+    evidence = build_evidence(decision, sheet, decided, texts, rule_rows)
+    return investigators, rule_rows, decided, decision, evidence
 
 
 def decide_case(case, sheet):
@@ -969,9 +1199,38 @@ def decide_case(case, sheet):
     usage_out = 0
     started = time.time()
 
+    documents = case["input"]["documents"]
+    skeptic_info = {
+        "flags": [],
+        "redone": [],
+        "draft_decision": None,
+        "raw": "",
+        "parsed": None,
+    }
+
     if status != "ok":
         decision = STATUS_DECISION.get(status, "insufficient_info")
         evidence = unique_ids(as_list(sheet.get("status_source_ids")), texts)[:5]
+        evidence = finalize_evidence(evidence, sheet, decision, [], texts, documents)
+        skeptic_info["draft_decision"] = decision
+        usage_in = 0
+        usage_out = 0
+        api_calls = 0
+        retries = 0
+        wait_seconds = 0.0
+        failed_attempts = []
+        if USE_SKEPTIC:
+            parsed, usage, raw, stats = skeptic_call(SKEPTIC_PROMPT, skeptic_message(
+                case, sheet, {}, decision, evidence))
+            skeptic_info["raw"] = raw
+            skeptic_info["parsed"] = parsed
+            skeptic_info["flags"] = clean_flags(parsed, sheet, texts)
+            usage_in = (usage or {}).get("input_tokens", 0) or 0
+            usage_out = (usage or {}).get("output_tokens", 0) or 0
+            api_calls = (stats or {}).get("calls", 0) or 0
+            retries = (stats or {}).get("retries", 0) or 0
+            wait_seconds = (stats or {}).get("wait_seconds", 0) or 0
+            failed_attempts = list((stats or {}).get("failed") or [])
         return {
             "decision": decision,
             "evidence": evidence,
@@ -979,12 +1238,16 @@ def decide_case(case, sheet):
             "investigators": {},
             "problems": problems,
             "mismatches": mismatches,
-            "usage": {"input_tokens": 0, "output_tokens": 0},
+            "usage": {"input_tokens": usage_in, "output_tokens": usage_out},
             "seconds": time.time() - started,
-            "api_calls": 0,
-            "retries": 0,
-            "wait_seconds": 0.0,
-            "failed_attempts": [],
+            "api_calls": api_calls,
+            "retries": retries,
+            "wait_seconds": wait_seconds,
+            "failed_attempts": failed_attempts,
+            "skeptic": skeptic_info,
+            "skeptic_usage": {"input_tokens": usage_in, "output_tokens": usage_out} if USE_SKEPTIC else {},
+            "draft_decision": decision,
+            "draft_evidence": evidence,
         }
 
     rules = [r for r in as_list(sheet.get("rules")) if isinstance(r, dict)]
@@ -1009,53 +1272,78 @@ def decide_case(case, sheet):
             work.append(item)
 
     answers = {}
-    api_calls = 0
-    retries = 0
-    wait_seconds = 0.0
-    failed_attempts = []
+    totals = {
+        "usage_in": 0,
+        "usage_out": 0,
+        "api_calls": 0,
+        "retries": 0,
+        "wait_seconds": 0.0,
+        "failed_attempts": [],
+    }
     if work:
         with ThreadPoolExecutor(max(1, len(work))) as pool:
             futs = [pool.submit(investigate_rule, case, sheet, rule, helpers) for rule in work]
             for fut in futs:
                 rid, parsed, usage, raw, stats = fut.result()
                 answers[str(rid)] = (parsed, usage, raw, stats)
-                usage_in += (usage or {}).get("input_tokens", 0) or 0
-                usage_out += (usage or {}).get("output_tokens", 0) or 0
-                api_calls += (stats or {}).get("calls", 0) or 0
-                retries += (stats or {}).get("retries", 0) or 0
-                wait_seconds += (stats or {}).get("wait_seconds", 0) or 0
-                failed_attempts.extend((stats or {}).get("failed") or [])
+                add_stats(totals, usage, stats)
 
-    for rule in work:
-        rid = str(rule.get("_call_key") or rule.get("rule_id") or "")
-        parsed, usage, raw, stats = answers.get(rid, ({"_error": "missing investigator answer"}, {}, "", {}))
-        investigators[rid] = {"raw": raw, "parsed": parsed, "usage": usage, "api": stats}
-        if not isinstance(parsed, dict) or "_error" in parsed:
-            problems.append("investigator failed for %s: %s" % (rid, (parsed or {}).get("_error")))
-            answer = {"candidates": [], "doubt_ids": [], "used_helper_ids": [], "notes": "call failed"}
-        else:
-            answer = drop_unknown(parsed, texts, problems)
-            check_quotes(answer, texts, problems)
-            apply_code_verdicts(answer, rule, mismatches)
-        applies = applies_of(answer)
-        outcome = "skipped" if applies == "no" else rule_outcome(answer)
-        rule_rows.append({
-            "rule": rule,
-            "answer": answer,
-            "outcome": outcome,
-            "applies": applies,
-            "replaced_by": replaced_by_of(answer),
-            "alt_group": rule.get("_alt_group"),
-        })
+    investigators, rule_rows, decided, decision, evidence = rows_from_answers(
+        work, answers, sheet, texts, problems, mismatches)
+    evidence = finalize_evidence(evidence, sheet, decision, decided, texts, documents)
+    draft_decision = decision
+    draft_evidence = list(evidence)
+    skeptic_info["draft_decision"] = draft_decision
+    skeptic_usage = {"input_tokens": 0, "output_tokens": 0}
 
-    decided = effective_rows(rule_rows)
-    if any(row["outcome"] == "fail" for row in decided):
-        decision = "ineligible"
-    elif any(row["outcome"] != "pass" for row in decided):
-        decision = "insufficient_info"
-    else:
-        decision = "eligible"
-    evidence = build_evidence(decision, sheet, decided, texts, rule_rows)
+    if USE_SKEPTIC:
+        shown = {}
+        for row in rule_rows:
+            key = str(row["rule"].get("_call_key") or row["rule"].get("rule_id") or "")
+            shown[key] = {"parsed": row["answer"]}
+        parsed, usage, raw, stats = skeptic_call(SKEPTIC_PROMPT, skeptic_message(
+            case, sheet, shown, draft_decision, draft_evidence))
+        add_stats(totals, usage, stats)
+        skeptic_usage = {
+            "input_tokens": (usage or {}).get("input_tokens", 0) or 0,
+            "output_tokens": (usage or {}).get("output_tokens", 0) or 0,
+        }
+        skeptic_info["raw"] = raw
+        skeptic_info["parsed"] = parsed
+        flags = clean_flags(parsed, sheet, texts)
+        skeptic_info["flags"] = flags
+        redo_rules = []
+        seen_redo = set()
+        flag_by_rule = {}
+        for flag in flags:
+            rid = flag["rule_id"]
+            if rid not in flag_by_rule:
+                flag_by_rule[rid] = flag
+        for rule in work:
+            rid = str(rule.get("rule_id") or "")
+            key = str(rule.get("_call_key") or rid)
+            if rid in flag_by_rule and key not in seen_redo:
+                seen_redo.add(key)
+                redo_rules.append(rule)
+        if redo_rules:
+            with ThreadPoolExecutor(max(1, len(redo_rules))) as pool:
+                futs = []
+                for rule in redo_rules:
+                    flag = flag_by_rule[str(rule.get("rule_id") or "")]
+                    extra = "A reviewer found this possible mistake: %s (see %s). Re-check carefully and answer again." % (
+                        flag["problem"], ", ".join(flag["doc_ids"]) or "the documents")
+                    futs.append(pool.submit(investigate_rule, case, sheet, rule, helpers, extra))
+                for fut in futs:
+                    rid, parsed, usage, raw, stats = fut.result()
+                    answers[str(rid)] = (parsed, usage, raw, stats)
+                    add_stats(totals, usage, stats)
+            skeptic_info["redone"] = [str(rule.get("rule_id") or "") for rule in redo_rules]
+            problems[:] = []
+            mismatches[:] = []
+            investigators, rule_rows, decided, decision, evidence = rows_from_answers(
+                work, answers, sheet, texts, problems, mismatches)
+            evidence = finalize_evidence(evidence, sheet, decision, decided, texts, documents)
+
     return {
         "decision": decision,
         "evidence": evidence,
@@ -1063,12 +1351,16 @@ def decide_case(case, sheet):
         "investigators": investigators,
         "problems": problems,
         "mismatches": mismatches,
-        "usage": {"input_tokens": usage_in, "output_tokens": usage_out},
+        "usage": {"input_tokens": totals["usage_in"], "output_tokens": totals["usage_out"]},
         "seconds": time.time() - started,
-        "api_calls": api_calls,
-        "retries": retries,
-        "wait_seconds": wait_seconds,
-        "failed_attempts": failed_attempts,
+        "api_calls": totals["api_calls"],
+        "retries": totals["retries"],
+        "wait_seconds": totals["wait_seconds"],
+        "failed_attempts": totals["failed_attempts"],
+        "skeptic": skeptic_info,
+        "skeptic_usage": skeptic_usage,
+        "draft_decision": draft_decision,
+        "draft_evidence": draft_evidence,
     }
 
 
@@ -1104,6 +1396,9 @@ def run_case(case):
         return tid, None
     result = decide_case(case, sheet)
     score = score_case(case, result["decision"], result["evidence"])
+    draft_decision = result.get("draft_decision", result["decision"])
+    draft_evidence = result.get("draft_evidence", result["evidence"])
+    draft_score = score_case(case, draft_decision, draft_evidence)
     decision_ok = result["decision"] == case["expected"].get("decision")
     problems = list(result["problems"])
     if not decision_ok:
@@ -1117,7 +1412,7 @@ def run_case(case):
             "outcome": row["outcome"],
             "answer": row["answer"],
         })
-    return tid, {
+    saved = {
         "decision": result["decision"],
         "evidence": result["evidence"],
         "score": score,
@@ -1137,6 +1432,17 @@ def run_case(case):
         "expected": case["expected"],
         "why": case.get("why") or "",
     }
+    if USE_SKEPTIC:
+        skeptic = result.get("skeptic") or {}
+        saved["skeptic_flags"] = skeptic.get("flags") or []
+        saved["redone_rules"] = skeptic.get("redone") or []
+        saved["draft_decision"] = draft_decision
+        saved["final_decision"] = result["decision"]
+        saved["draft_score"] = draft_score
+        saved["final_score"] = score
+        saved["skeptic"] = skeptic
+        saved["skeptic_usage"] = result.get("skeptic_usage") or {}
+    return tid, saved
 
 
 ready = []
@@ -1150,6 +1456,8 @@ if not ready:
     sys.exit("No cases with saved rule sheets.")
 
 print("Model: %s" % MODEL)
+if USE_SKEPTIC:
+    print("Skeptic model: %s  effort: %s" % (SKEPTIC_MODEL, SKEPTIC_EFFORT or "default"))
 print("Running %d case(s) on %s with %d at a time..." % (len(ready), MODEL, CASE_WORKERS))
 results = {}
 with ThreadPoolExecutor(CASE_WORKERS) as ex:
@@ -1157,9 +1465,15 @@ with ThreadPoolExecutor(CASE_WORKERS) as ex:
         if res is None:
             continue
         results[tid] = res
-        print("%s  %s  %.1f  %.1fs  calls %d  retries %d" % (
+        line = "%s  %s  %.1f  %.1fs  calls %d  retries %d" % (
             tid, "PASS" if res["decision_ok"] else "FAIL", res["score"], res["seconds"],
-            res["api_calls"], res["retries"]))
+            res["api_calls"], res["retries"])
+        if USE_SKEPTIC:
+            line += "  flags %d  redo %d" % (
+                len(res.get("skeptic_flags") or []), len(res.get("redone_rules") or []))
+            if res.get("draft_decision") != res.get("final_decision"):
+                line += "  CHANGED %s->%s" % (res.get("draft_decision"), res.get("final_decision"))
+        print(line)
 
 prev = json.load(open(LAST, encoding="utf-8")) if os.path.exists(LAST) else {}
 prev.update(results)
@@ -1196,6 +1510,25 @@ for r in results.values():
         error_counts[label] = error_counts.get(label, 0) + 1
 error_text = ", ".join("%s x%d" % (label, error_counts[label]) for label in sorted(error_counts)) or "none"
 print("retries %d | errors %s" % (total_retries, error_text))
+if USE_SKEPTIC:
+    total_flags = sum(len(r.get("skeptic_flags") or []) for r in results.values())
+    total_redos = sum(len(r.get("redone_rules") or []) for r in results.values())
+    changed = [r for r in results.values() if r.get("draft_decision") != r.get("final_decision")]
+    wrong_to_right = 0
+    right_to_wrong = 0
+    for r in changed:
+        expected = (r.get("expected") or {}).get("decision")
+        if r.get("draft_decision") != expected and r.get("final_decision") == expected:
+            wrong_to_right += 1
+        elif r.get("draft_decision") == expected and r.get("final_decision") != expected:
+            right_to_wrong += 1
+    avg_draft = sum(r.get("draft_score", r["score"]) for r in results.values()) / n if n else 0
+    avg_final = sum(r.get("final_score", r["score"]) for r in results.values()) / n if n else 0
+    print("flags %d | redos %d | decisions changed %d (wrong->right %d, right->wrong %d) | draft score %.1f vs final score %.1f" % (
+        total_flags, total_redos, len(changed), wrong_to_right, right_to_wrong, avg_draft, avg_final))
+    skeptic_in = sum(((r.get("skeptic_usage") or {}).get("input_tokens", 0) or 0) for r in results.values())
+    skeptic_out = sum(((r.get("skeptic_usage") or {}).get("output_tokens", 0) or 0) for r in results.values())
+    print("Skeptic tokens IN %d / OUT %d" % (skeptic_in, skeptic_out))
 
 for tid in [c["test_id"] for c in ready if c["test_id"] in results]:
     res = results[tid]
