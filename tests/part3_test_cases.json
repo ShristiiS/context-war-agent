@@ -1,0 +1,3128 @@
+[
+  {
+    "test_id": "3.1-E",
+    "rule": "3.1",
+    "input": {
+      "case_id": "T-069",
+      "question": "Is Rajat Oberoi (22A0601) eligible for the Amberlyn Tech Systems Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - Final eligibility, Amberlyn Tech Systems Engineer (4 Aug 2026): CGPA at least 6.5; only students registered with the Placement Office for the 2026-27 season may apply."
+        },
+        {
+          "id": "D2",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - Final eligibility, Ostrevo Mobility Firmware Engineer: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D4",
+          "text": "Exam Cell | Rashmi Verma | 23A5339 | Active backlogs: 0"
+        },
+        {
+          "id": "D5",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Aldenmoor Tech Software Engineer: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Drive schedule: Gorwick Steel Graduate Trainee online test on 21 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Drive schedule: Nethwick Ports Logistics Analyst online test on 27 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D11",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D12",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - registration register 2026-27: Rajat Oberoi (22A0701), Status: Did not register."
+        },
+        {
+          "id": "D14",
+          "text": "Exam Cell | Komal Gill | 23A8867 | Active backlogs: 0"
+        },
+        {
+          "id": "D15",
+          "text": "Cultural Committee: auditions for the annual fest begin next Monday."
+        },
+        {
+          "id": "D16",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D17",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D18",
+          "text": "Attendance Office: Jay Sood (23A1378), overall attendance 71%."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Rajat Oberoi (22A0601), CGPA 7.05."
+        },
+        {
+          "id": "D20",
+          "text": "Registrar record: Bhavesh Yadav (23A1064), Branch: Biotechnology."
+        },
+        {
+          "id": "D21",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D22",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D23",
+          "text": "Exam Cell - Board marks register | Lalit Rawat | 23A4384 | Class 12: 88.4%"
+        },
+        {
+          "id": "D24",
+          "text": "Attendance Office: Indu Lal (23A4372), overall attendance 83%."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - registration register 2026-27: Rajat Oberoi (22A0601), Status: Registered."
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - Drive schedule: Ostrevo Mobility Firmware Engineer online test on 20 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D28",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D1",
+        "D19",
+        "D25"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The official register shows Rajat (22A0601) as registered and his CGPA of 7.05 passes (3.1). The 'did not register' entry belongs to a different roll number."
+  },
+  {
+    "test_id": "3.1-I",
+    "rule": "3.1",
+    "input": {
+      "case_id": "T-070",
+      "question": "Is Sonal Mathur (22A0602) eligible for the Bellcrest Payments Payments Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Attendance Office: Trisha Ganguly (23A5729), overall attendance 72%."
+        },
+        {
+          "id": "D2",
+          "text": "Exam Cell | Esha Gill | 23A1517 | Active backlogs: 1"
+        },
+        {
+          "id": "D3",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D4",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D5",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final criteria, Emberly Games Game Developer: Class 12 at least 60%."
+        },
+        {
+          "id": "D7",
+          "text": "Exam Cell - Board marks register | Rashmi Agarwal | 23A5097 | Class 12: 61.7%"
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Final criteria, Bellcrest Payments Payments Engineer (6 Aug 2026): CGPA at least 6.0; registration with the Placement Office for 2026-27 is mandatory."
+        },
+        {
+          "id": "D9",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D10",
+          "text": "Controller of Examinations - Grade statement: Sonal Mathur (22A0602), CGPA 7.40."
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - registration register 2026-27: Sonal Mathur (22A0602) did not register for the 2026-27 season."
+        },
+        {
+          "id": "D12",
+          "text": "Chat: 'Sonal, just walk in, they never check registration.'"
+        },
+        {
+          "id": "D13",
+          "text": "Attendance Office: Zoya Kohli (23A4555), overall attendance 95%."
+        },
+        {
+          "id": "D14",
+          "text": "Registrar record: Sameer Lal (23A2446) - CGPA 7.92."
+        },
+        {
+          "id": "D15",
+          "text": "Attendance Office: Hemant Jain (23A3567), overall attendance 90%."
+        },
+        {
+          "id": "D16",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D17",
+          "text": "Exam Cell - Board marks register | Vandana Tiwari | 23A7061 | Class 12: 65.0%"
+        },
+        {
+          "id": "D18",
+          "text": "Registrar record: Chetan Jain (23A2057) - CGPA 8.37."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Rashmi Zaveri (23A6593) - CGPA 6.74."
+        },
+        {
+          "id": "D20",
+          "text": "Registrar record: Ira Kohli (23A1039), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D21",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final eligibility, Dunvara Capital Investment Analyst: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Final criteria, Lorivane Travel Ops Associate: Class 12 at least 65%."
+        },
+        {
+          "id": "D24",
+          "text": "Registrar record: Vandana Prasad (23A2468) - CGPA 6.94."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Drive schedule: Lorivane Travel Ops Associate online test on 23 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D26",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D27",
+          "text": "Registrar record: Mukul Ojha (23A2317), Branch: ECE."
+        },
+        {
+          "id": "D28",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D29",
+          "text": "Placement Office - Final criteria, Morvelle Textiles Production Trainee: Class 12 at least 65%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D8",
+        "D11"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Registration is required and the official register shows Sonal did not register (3.1)."
+  },
+  {
+    "test_id": "3.1-N",
+    "rule": "3.1",
+    "input": {
+      "case_id": "T-071",
+      "question": "Is Yash Kothari (22A0603) eligible for the Cinderfall Games Gameplay Programmer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - Drive schedule: Hollin Biotech Lab Associate online test on 23 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D2",
+          "text": "Attendance Office: Naveen Kohli (23A5657), overall attendance 70%."
+        },
+        {
+          "id": "D3",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D5",
+          "text": "Placement Office - Drive schedule: Kymora Cloud DevOps Engineer online test on 15 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Cinderfall Games Gameplay Programmer (3 Aug 2026): CGPA at least 6.5; only students registered with the Placement Office may apply."
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D8",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D9",
+          "text": "Attendance Office: Chitra Agarwal (23A4611), overall attendance 85%."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell | Esha Kamath | 23A3461 | Active backlogs: 2"
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Final eligibility, Aldenmoor Tech Software Engineer: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D12",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D13",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D14",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D15",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - Final criteria, Lorivane Travel Ops Associate: Class 12 at least 65%."
+        },
+        {
+          "id": "D17",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell | Jay Bhatnagar | 23A5458 | Active backlogs: 2"
+        },
+        {
+          "id": "D19",
+          "text": "Attendance Office: Chitra Tiwari (23A3096), overall attendance 89%."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - registration register 2026-27: Yash Kotak (22A0803), Status: Registered."
+        },
+        {
+          "id": "D21",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D22",
+          "text": "Registrar record: Sameer Tiwari (23A3504) - CGPA 8.92."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar record: Indu Verma (23A4666) - CGPA 7.08."
+        },
+        {
+          "id": "D24",
+          "text": "Registrar record: Kiran Sood (23A5256) - CGPA 7.30."
+        },
+        {
+          "id": "D25",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Zoya Sood (23A6306) - CGPA 8.24."
+        },
+        {
+          "id": "D27",
+          "text": "Registrar record: Yash Kothari (22A0603), CGPA 7.90."
+        },
+        {
+          "id": "D28",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D29",
+          "text": "Exam Cell - Board marks register | Chitra Zaveri | 23A2283 | Class 12: 62.7%"
+        },
+        {
+          "id": "D30",
+          "text": "Yash Kothari (chat): 'I registered on the portal last week, all good.'"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D6"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Registration is required, but there's no official registration record for Yash. His chat message isn't proof (3.1, 3.8)."
+  },
+  {
+    "test_id": "3.2-E",
+    "rule": "3.2",
+    "input": {
+      "case_id": "T-072",
+      "question": "Is Ritu Deshmukh (22A0604) eligible for the Dovecote Insurance Claims Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - drive registration log: Ritu Deshmukh (22A0604) registered for Dovecote Insurance on 12 Aug 2026."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final criteria, Kymora Cloud DevOps Engineer: Class 12 at least 60%."
+        },
+        {
+          "id": "D3",
+          "text": "Registrar record: Rashmi Rawat (23A6931) - CGPA 7.48."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final criteria, Dovecote Insurance Claims Analyst (1 Aug 2026): CGPA at least 6.0; students must register for this drive by 12 Aug 2026."
+        },
+        {
+          "id": "D5",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Irisphere Labs ML Engineer: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office: Pallavi Tiwari (23A3777), overall attendance 66%."
+        },
+        {
+          "id": "D9",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D10",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D11",
+          "text": "Registrar record: Jay Naik (23A4321) - CGPA 7.96."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell - Board marks register | Naveen Sethi | 23A1107 | Class 12: 89.9%"
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell - Board marks register | Jay Lal | 23A4645 | Class 12: 80.7%"
+        },
+        {
+          "id": "D14",
+          "text": "Registrar record: Jatin Rawat (23A8597) - CGPA 9.44."
+        },
+        {
+          "id": "D15",
+          "text": "Exam Cell - Board marks register | Trisha Mishra | 23A5965 | Class 12: 68.7%"
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - Final eligibility, Calyxon Data Data Engineer: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Ritu Deshmukh (22A0604), CGPA 6.80."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell | Vandana Ganguly | 23A1077 | Active backlogs: 0"
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D20",
+          "text": "Registrar record: Esha Upadhyay (23A9369), Branch: Biotechnology."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell | Bina Rawat | 23A8000 | Active backlogs: 0"
+        },
+        {
+          "id": "D22",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D23",
+          "text": "Attendance Office: Aditi Naik (23A1351), overall attendance 93%."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D25",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - Final eligibility, Aldenmoor Tech Software Engineer: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - drive registration log: Ritu Deshmukh (22A0704) registered for Dovecote Insurance on 15 Aug 2026."
+        },
+        {
+          "id": "D28",
+          "text": "Exam Cell | Sameer Dutta | 23A2453 | Active backlogs: 1"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D1",
+        "D4",
+        "D17"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "'By 12 Aug' includes 12 Aug, so registering on 12 Aug is on time (3.2). The late entry belongs to a different roll number."
+  },
+  {
+    "test_id": "3.2-I",
+    "rule": "3.2",
+    "input": {
+      "case_id": "T-073",
+      "question": "Is Harish Venkat (22A0605) eligible for the Ellwood Robotics Controls Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Lalit Mishra (23A1459) - CGPA 8.50."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final eligibility, Ellwood Robotics Controls Engineer (2 Aug 2026): CGPA at least 7.0; registration for this drive closes on 10 Aug 2026 (register on or before that date)."
+        },
+        {
+          "id": "D3",
+          "text": "Registrar record: Lalit Ganguly (23A6583) - CGPA 6.93."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final eligibility, Fernlow Analytics BI Analyst: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D5",
+          "text": "Registrar record: Naveen Prasad (23A7319) - CGPA 9.30."
+        },
+        {
+          "id": "D6",
+          "text": "Exam Cell | Gopal Sethi | 23A2572 | Active backlogs: 0"
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Drive schedule: Fernlow Analytics BI Analyst online test on 27 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D8",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Drive schedule: Aldenmoor Tech Software Engineer online test on 24 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D10",
+          "text": "Chat: 'Ellwood portal was open till 11th, so Harish is fine.'"
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell - Board marks register | Naveen Jain | 23A7181 | Class 12: 61.3%"
+        },
+        {
+          "id": "D13",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Final criteria, Fernlow Analytics BI Analyst: Class 12 at least 60%."
+        },
+        {
+          "id": "D15",
+          "text": "Exam Cell | Hina Lal | 23A3668 | Active backlogs: 0"
+        },
+        {
+          "id": "D16",
+          "text": "Exam Cell | Bina Ojha | 23A4984 | Active backlogs: 0"
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Hemant Lal (23A5270), Branch: ECE."
+        },
+        {
+          "id": "D18",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - drive registration log: Harish Venkat (22A0605) registered for Ellwood Robotics on 11 Aug 2026."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Drive schedule: Hollin Biotech Lab Associate online test on 19 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell | Bina Upadhyay | 23A3386 | Active backlogs: 0"
+        },
+        {
+          "id": "D22",
+          "text": "Exam Cell | Bina Kamath | 23A8469 | Active backlogs: 0"
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Final criteria, Nethwick Ports Logistics Analyst: Class 12 at least 60%."
+        },
+        {
+          "id": "D24",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell | Hemant Sood | 23A6225 | Active backlogs: 0"
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Lalit Upadhyay (23A5833) - CGPA 6.89."
+        },
+        {
+          "id": "D27",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D28",
+          "text": "Controller of Examinations - Grade statement: Harish Venkat (22A0605), CGPA 7.60."
+        },
+        {
+          "id": "D29",
+          "text": "Attendance Office: Anirudh Upadhyay (23A8097), overall attendance 97%."
+        },
+        {
+          "id": "D30",
+          "text": "Registrar record: Jay Kohli (23A7331), Branch: Biotechnology."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D2",
+        "D19"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The deadline was on or before 10 Aug and Harish registered on 11 Aug, after it (3.2)."
+  },
+  {
+    "test_id": "3.2-N",
+    "rule": "3.2",
+    "input": {
+      "case_id": "T-074",
+      "question": "Is Lekha Natarajan (22A0606) eligible for the Frostline Logistics Network Planner drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Zoya Tiwari (23A9477), Branch: Computer Science."
+        },
+        {
+          "id": "D2",
+          "text": "Registrar record: Qadir Bhatnagar (23A5568), Branch: Civil Engineering."
+        },
+        {
+          "id": "D3",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D4",
+          "text": "Exam Cell - Board marks register | Hina Verma | 23A6217 | Class 12: 62.1%"
+        },
+        {
+          "id": "D5",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D6",
+          "text": "Exam Cell | Hemant Bhatnagar | 23A2973 | Active backlogs: 2"
+        },
+        {
+          "id": "D7",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar record: Yash Bhatnagar (23A4188), Branch: ECE."
+        },
+        {
+          "id": "D9",
+          "text": "Registrar record: Hemant Chopra (23A4726) - CGPA 6.35."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell | Faisal Verma | 23A1611 | Active backlogs: 0"
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - drive registration log: Lekha Natarajan (22A0606) - registered for Frostline Logistics (date not recorded)."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell - Board marks register | Lekha Natarajan | 22A0606 | Class 12: 77.0%"
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell | Faisal Prasad | 23A6513 | Active backlogs: 0"
+        },
+        {
+          "id": "D14",
+          "text": "Registrar record: Lavanya Rawat (23A7064), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D15",
+          "text": "Exam Cell | Lavanya Kohli | 23A2725 | Active backlogs: 1"
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - Final criteria, Frostline Logistics Network Planner (3 Aug 2026): Class 12 at least 60%; students must register for this drive on or before 14 Aug 2026."
+        },
+        {
+          "id": "D17",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D18",
+          "text": "Registrar record: Lavanya Wadhwa (23A9917) - CGPA 7.99."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Hemant Ganguly (23A2603) - CGPA 7.08."
+        },
+        {
+          "id": "D20",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D21",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D22",
+          "text": "Attendance Office: Indu Tiwari (23A4605), overall attendance 68%."
+        },
+        {
+          "id": "D23",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D24",
+          "text": "Registrar record: Manasi Agarwal (23A5809), Branch: ECE."
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell - Board marks register | Pallavi Chopra | 23A3835 | Class 12: 72.8%"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D16"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "There's a deadline, but Lekha's registration date isn't given anywhere, so the date is missing (3.2)."
+  },
+  {
+    "test_id": "3.3-E",
+    "rule": "3.3",
+    "input": {
+      "case_id": "T-075",
+      "question": "Is Aman Chhabra (22A0607) eligible for the Gildmore Wealth Wealth Associate drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D2",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D3",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D4",
+          "text": "Registrar record: Faisal Bhatnagar (23A5740), Branch: Computer Science."
+        },
+        {
+          "id": "D5",
+          "text": "Placement Office - offer register: Aman Chhabra (22A0607), offers accepted: none."
+        },
+        {
+          "id": "D6",
+          "text": "Registrar record: Aman Chhabra (22A0607), CGPA 7.70."
+        },
+        {
+          "id": "D7",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D8",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA 7.5 or above, no active backlogs."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell - Board marks register | Kiran Ganguly | 23A5057 | Class 12: 72.6%"
+        },
+        {
+          "id": "D11",
+          "text": "Exam Cell | Gayatri Mishra | 23A1510 | Active backlogs: 0"
+        },
+        {
+          "id": "D12",
+          "text": "Attendance Office: Hemant Zaveri (23A7414), overall attendance 67%."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final eligibility, Gildmore Wealth Wealth Associate (5 Aug 2026): CGPA at least 7.0."
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D15",
+          "text": "Placement Office - Final eligibility, Dunvara Capital Investment Analyst: CGPA 7.5 or above, no active backlogs."
+        },
+        {
+          "id": "D16",
+          "text": "Attendance Office: Qadir Verma (23A6661), overall attendance 66%."
+        },
+        {
+          "id": "D17",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D18",
+          "text": "Attendance Office: Lavanya Sethi (23A8013), overall attendance 80%."
+        },
+        {
+          "id": "D19",
+          "text": "Attendance Office: Bina Mishra (23A1643), overall attendance 75%."
+        },
+        {
+          "id": "D20",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D21",
+          "text": "Registrar record: Sameer Mishra (23A2736) - CGPA 8.69."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final eligibility, Kymora Cloud DevOps Engineer: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar record: Chetan Sethi (23A2298) - CGPA 6.60."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Final criteria, Calyxon Data Data Engineer: Class 12 at least 70%."
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell - Board marks register | Dhruv Chopra | 23A2295 | Class 12: 73.7%"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D5",
+        "D6",
+        "D13",
+        "D14"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The one-offer rule applies and the official register shows no accepted offer. His CGPA of 7.70 passes (3.3)."
+  },
+  {
+    "test_id": "3.3-I",
+    "rule": "3.3",
+    "input": {
+      "case_id": "T-076",
+      "question": "Is Nisha Varghese (22A0608) eligible for the Harbourline Shipping Chartering Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Hina Sood (23A8424) - CGPA 8.47."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final eligibility, Jandoro Foods Sales Trainee: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final criteria, Brivane Systems Cloud Engineer: Class 12 at least 65%."
+        },
+        {
+          "id": "D5",
+          "text": "Placement Office - Final criteria, Morvelle Textiles Production Trainee: Class 12 at least 60%."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Final criteria, Calyxon Data Data Engineer: Class 12 at least 70%."
+        },
+        {
+          "id": "D9",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final criteria, Harbourline Shipping Chartering Analyst (7 Aug 2026): Class 10 at least 70%."
+        },
+        {
+          "id": "D11",
+          "text": "Exam Cell | Chetan Agarwal | 23A1070 | Active backlogs: 0"
+        },
+        {
+          "id": "D12",
+          "text": "Placement Office - Final eligibility, Irisphere Labs ML Engineer: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell - Board marks register | Esha Prasad | 23A2677 | Class 12: 56.0%"
+        },
+        {
+          "id": "D14",
+          "text": "Cultural Committee: auditions for the annual fest begin next Monday."
+        },
+        {
+          "id": "D15",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D16",
+          "text": "Registrar record: Lalit Prasad (23A7214) - CGPA 6.27."
+        },
+        {
+          "id": "D17",
+          "text": "Exam Cell - Board marks register | Nisha Varghese | 22A0608 | Class 10: 83.0%"
+        },
+        {
+          "id": "D18",
+          "text": "Registrar record: Bina Naik (23A6206) - CGPA 8.10."
+        },
+        {
+          "id": "D19",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D20",
+          "text": "Attendance Office: Esha Agarwal (23A6801), overall attendance 93%."
+        },
+        {
+          "id": "D21",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final criteria, Gorwick Steel Graduate Trainee: Class 12 at least 60%."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar record: Gayatri Ojha (23A5081) - CGPA 9.32."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - offer register: Nisha Varghese (22A0608) accepted an offer from Fernlow Analytics on 20 Jul 2026."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Final criteria, Emberly Games Game Developer: Class 12 at least 65%."
+        },
+        {
+          "id": "D26",
+          "text": "Exam Cell | Lavanya Sood | 23A1133 | Active backlogs: 0"
+        },
+        {
+          "id": "D27",
+          "text": "Registrar record: Bhavesh Wadhwa (23A5149), Branch: Biotechnology."
+        },
+        {
+          "id": "D28",
+          "text": "Placement Office - Drive schedule: Dunvara Capital Investment Analyst online test on 18 Aug 2026, 10:00 AM, Lab 3."
+        },
+        {
+          "id": "D29",
+          "text": "Attendance Office: Chetan Tiwari (23A8026), overall attendance 65%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D3",
+        "D24"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The official record shows Nisha accepted an offer, so the one-offer rule rules her out (3.3)."
+  },
+  {
+    "test_id": "3.3-N",
+    "rule": "3.3",
+    "input": {
+      "case_id": "T-077",
+      "question": "Is Kartik Rajan (22A0609) eligible for the Icefield Climate Climate Data Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Yash Prasad (23A8545) - CGPA 7.56."
+        },
+        {
+          "id": "D2",
+          "text": "Exam Cell - Board marks register | Kiran Kohli | 23A9545 | Class 12: 68.6%"
+        },
+        {
+          "id": "D3",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D4",
+          "text": "Registrar record: Mukul Ganguly (23A6276), Branch: Civil Engineering."
+        },
+        {
+          "id": "D5",
+          "text": "Registrar record: Hina Agarwal (23A9947) - CGPA 7.84."
+        },
+        {
+          "id": "D6",
+          "text": "Attendance Office: Lalit Zaveri (23A9448), overall attendance 68%."
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Final eligibility, Icefield Climate Climate Data Analyst (4 Aug 2026): CGPA at least 6.5."
+        },
+        {
+          "id": "D8",
+          "text": "Exam Cell - Board marks register | Dhruv Gill | 23A1833 | Class 12: 83.4%"
+        },
+        {
+          "id": "D9",
+          "text": "Registrar record: Naveen Mishra (23A3610), Branch: ECE."
+        },
+        {
+          "id": "D10",
+          "text": "Attendance Office: Deepak Lal (23A7425), overall attendance 65%."
+        },
+        {
+          "id": "D11",
+          "text": "Registrar record: Vandana Naik (23A8239) - CGPA 8.13."
+        },
+        {
+          "id": "D12",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final eligibility, Brivane Systems Cloud Engineer: CGPA 7.5 or above, no active backlogs."
+        },
+        {
+          "id": "D14",
+          "text": "Exam Cell | Mukul Agarwal | 23A1807 | Active backlogs: 0"
+        },
+        {
+          "id": "D15",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - Final criteria, Dunvara Capital Investment Analyst: Class 12 at least 70%."
+        },
+        {
+          "id": "D17",
+          "text": "Cultural Committee: auditions for the annual fest begin next Monday."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell | Ekta Zaveri | 23A6917 | Active backlogs: 0"
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final criteria, Dunvara Capital Investment Analyst: Class 12 at least 60%."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Drive schedule: Emberly Games Game Developer online test on 15 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D21",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final criteria, Morvelle Textiles Production Trainee: Class 12 at least 65%."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar record: Kartik Rajan (22A0609), CGPA 7.20."
+        },
+        {
+          "id": "D24",
+          "text": "Attendance Office: Lavanya Ganguly (23A3441), overall attendance 72%."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Drive schedule: Lorivane Travel Ops Associate online test on 26 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - offer register: Kartik Rajan (22A0709), offers accepted: none."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D15"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The one-offer rule applies, but there's no offer record for roll 22A0609. A missing record doesn't mean 'not placed' (3.3)."
+  },
+  {
+    "test_id": "3.4-E-a",
+    "rule": "3.4",
+    "input": {
+      "case_id": "T-078",
+      "question": "Is Diya Sabharwal (22A0610) eligible for the Jasperline Energy Solar Design Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D2",
+          "text": "Registrar record: Zoya Chopra (23A3174), Branch: Civil Engineering."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - notice (25 Jul 2026): Kymora Cloud has officially revoked its offer to Diya Sabharwal (22A0610)."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Drive schedule: Hollin Biotech Lab Associate online test on 18 Aug 2026, 10:00 AM, Lab 3."
+        },
+        {
+          "id": "D5",
+          "text": "Attendance Office: Uday Agarwal (23A1061), overall attendance 91%."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Attendance Office: Naveen Naik (23A3148), overall attendance 73%."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar record: Bina Ganguly (23A3326), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D9",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D10",
+          "text": "Exam Cell - Board marks register | Diya Sabharwal | 22A0610 | Class 12: 79.0%"
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Drive schedule: Aldenmoor Tech Software Engineer online test on 22 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell - Board marks register | Dhruv Wadhwa | 23A5915 | Class 12: 57.0%"
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell | Hemant Bhosale | 23A2500 | Active backlogs: 0"
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Final criteria, Jasperline Energy Solar Design Engineer (8 Aug 2026): Class 12 at least 65%."
+        },
+        {
+          "id": "D15",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D16",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D17",
+          "text": "Exam Cell | Chitra Verma | 23A7360 | Active backlogs: 1"
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell - Board marks register | Yash Zaveri | 23A1948 | Class 12: 77.4%"
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Hollin Biotech Lab Associate: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D20",
+          "text": "Registrar record: Deepak Gill (23A8691), Branch: Biotechnology."
+        },
+        {
+          "id": "D21",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D22",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Final criteria, Gorwick Steel Graduate Trainee: Class 12 at least 65%."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - offer register: Diya Sabharwal (22A0610) accepted an offer from Kymora Cloud on 2 Jul 2026."
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Sameer Naik (23A4696), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D27",
+          "text": "Registrar record: Qadir Dutta (23A2233) - CGPA 9.23."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D3",
+        "D10",
+        "D14",
+        "D24",
+        "D25"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Her accepted offer was later officially revoked by the company, so she isn't placed (3.4). Class 12 at 79% passes."
+  },
+  {
+    "test_id": "3.4-E-b",
+    "rule": "3.4",
+    "input": {
+      "case_id": "T-079",
+      "question": "Is Aryan Kaul (22A0611) eligible for the Kettleby Foods Category Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D2",
+          "text": "Exam Cell - Board marks register | Yash Tiwari | 23A5502 | Class 12: 60.4%"
+        },
+        {
+          "id": "D3",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D4",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D5",
+          "text": "Placement Office - Drive schedule: Lorivane Travel Ops Associate online test on 20 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Nethwick Ports Logistics Analyst: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D8",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D9",
+          "text": "Registrar record: Aryan Kaul (22A0611), CGPA 6.75."
+        },
+        {
+          "id": "D10",
+          "text": "Registrar record: Mukul Upadhyay (23A6141) - CGPA 6.44."
+        },
+        {
+          "id": "D11",
+          "text": "Attendance Office: Bina Verma (23A1779), overall attendance 82%."
+        },
+        {
+          "id": "D12",
+          "text": "Placement Office - offer register update (18 Jul 2026): Aryan Kaul (22A0611) declined the Jandoro Foods offer."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell - Board marks register | Faisal Ganguly | 23A8083 | Class 12: 94.2%"
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Final criteria, Calyxon Data Data Engineer: Class 12 at least 65%."
+        },
+        {
+          "id": "D15",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D16",
+          "text": "Attendance Office: Indu Kamath (23A6333), overall attendance 87%."
+        },
+        {
+          "id": "D17",
+          "text": "Placement Office - Final eligibility, Kettleby Foods Category Analyst (6 Aug 2026): CGPA at least 6.0."
+        },
+        {
+          "id": "D18",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D20",
+          "text": "Exam Cell | Anirudh Sethi | 23A7708 | Active backlogs: 1"
+        },
+        {
+          "id": "D21",
+          "text": "Placement Office - Final criteria, Brivane Systems Cloud Engineer: Class 12 at least 70%."
+        },
+        {
+          "id": "D22",
+          "text": "Attendance Office: Vandana Verma (23A6540), overall attendance 82%."
+        },
+        {
+          "id": "D23",
+          "text": "Exam Cell | Jatin Tiwari | 23A4700 | Active backlogs: 0"
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Final criteria, Nethwick Ports Logistics Analyst: Class 12 at least 70%."
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell | Dhruv Agarwal | 23A3777 | Active backlogs: 0"
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - offer register: offer issued by Jandoro Foods to Aryan Kaul (22A0611) on 12 Jul 2026."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D9",
+        "D12",
+        "D17",
+        "D19",
+        "D26"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Aryan declined the only offer and no rule bars students who decline, so he isn't placed (3.4)."
+  },
+  {
+    "test_id": "3.4-I",
+    "rule": "3.4",
+    "input": {
+      "case_id": "T-080",
+      "question": "Is Megha Arvind (22A0612) eligible for the Larkspur Pharma Pharmacovigilance Associate drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D2",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D3",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D4",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D5",
+          "text": "Registrar record: Megha Arvind (22A0612), CGPA 7.30."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - offer register: offer issued by Irisphere Labs to Megha Arvind (22A0612) on 8 Jul 2026."
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - offer register update (16 Jul 2026): Megha Arvind (22A0612) declined the Irisphere Labs offer."
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Drive schedule: Morvelle Textiles Production Trainee online test on 23 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D9",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D10",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D12",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final criteria, Irisphere Labs ML Engineer: Class 12 at least 65%."
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D15",
+          "text": "Registrar record: Faisal Dutta (23A2183) - CGPA 7.44."
+        },
+        {
+          "id": "D16",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Manasi Chopra (23A3194), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D18",
+          "text": "Registrar record: Gopal Zaveri (23A2349) - CGPA 7.11."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Ira Prasad (23A6123), Branch: Biotechnology."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final criteria, Larkspur Pharma Pharmacovigilance Associate (5 Aug 2026): CGPA at least 6.5."
+        },
+        {
+          "id": "D21",
+          "text": "Placement Office - Final eligibility, Irisphere Labs ML Engineer: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Drive schedule: Aldenmoor Tech Software Engineer online test on 19 Aug 2026, 10:00 AM, Lab 1."
+        },
+        {
+          "id": "D23",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Final eligibility, Jandoro Foods Sales Trainee: CGPA 7.5 or above, no active backlogs."
+        },
+        {
+          "id": "D25",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - General Rule (2026-27): students who decline an offer made through the Placement Office are barred from all further drives."
+        },
+        {
+          "id": "D27",
+          "text": "Exam Cell - Board marks register | Dhruv Naik | 23A3451 | Class 12: 67.5%"
+        },
+        {
+          "id": "D28",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D7",
+        "D26"
+      ],
+      "accepted_alternatives": [
+        [
+          "D6",
+          "D7",
+          "D26"
+        ]
+      ]
+    },
+    "why": "A general rule (D26) bars students who decline an offer, and the official update (D7) shows Megha declined the Irisphere Labs offer (3.4). D7 alone proves the decline, so the smallest set is D7 + D26."
+  },
+  {
+    "test_id": "3.5-E",
+    "rule": "3.5",
+    "input": {
+      "case_id": "T-081",
+      "question": "Is Tejas Bhandari (22A0613) eligible for the Marlowe Cyber Threat Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Exam Cell | Aditi Sood | 23A1949 | Active backlogs: 0"
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final eligibility, Dunvara Capital Investment Analyst: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D3",
+          "text": "Exam Cell - Board marks register | Esha Sethi | 23A1571 | Class 12: 80.7%"
+        },
+        {
+          "id": "D4",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D5",
+          "text": "Placement Office - notice (1 Aug 2026): the debarment of Tejas Bhandari (22A0613) is lifted with immediate effect."
+        },
+        {
+          "id": "D6",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D7",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar record: Hemant Sethi (23A3019), Branch: Civil Engineering."
+        },
+        {
+          "id": "D9",
+          "text": "Chat: 'Tejas is debarred till December, he can't sit Marlowe.'"
+        },
+        {
+          "id": "D10",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D11",
+          "text": "Controller of Examinations - Grade statement: Tejas Bhandari (22A0613), CGPA 7.45."
+        },
+        {
+          "id": "D12",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D13",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - disciplinary notice (10 Jun 2026): Tejas Bhandari (22A0613) is debarred from placement drives until 31 Dec 2026."
+        },
+        {
+          "id": "D15",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - Drive schedule: Calyxon Data Data Engineer online test on 23 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D17",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D18",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Marlowe Cyber Threat Analyst (3 Aug 2026): CGPA at least 7.0; students under placement debarment on the drive date are not eligible."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final criteria, Hollin Biotech Lab Associate: Class 12 at least 60%."
+        },
+        {
+          "id": "D21",
+          "text": "Placement Office - Drive schedule: Nethwick Ports Logistics Analyst online test on 22 Aug 2026, 10:00 AM, Lab 5."
+        },
+        {
+          "id": "D22",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D23",
+          "text": "Exam Cell - Board marks register | Hemant Upadhyay | 23A6067 | Class 12: 90.6%"
+        },
+        {
+          "id": "D24",
+          "text": "Attendance Office: Anirudh Chopra (23A7253), overall attendance 88%."
+        },
+        {
+          "id": "D25",
+          "text": "Attendance Office: Jatin Lal (23A3688), overall attendance 74%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D5",
+        "D11",
+        "D19"
+      ],
+      "accepted_alternatives": [
+        [
+          "D5",
+          "D11",
+          "D14",
+          "D19"
+        ]
+      ]
+    },
+    "why": "The debarment was officially lifted, so it doesn't block Tejas (3.5). CGPA 7.45 passes."
+  },
+  {
+    "test_id": "3.5-I",
+    "rule": "3.5",
+    "input": {
+      "case_id": "T-082",
+      "question": "Is Zara Siddiqui (22A0614) eligible for the Northgate Ventures VC Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final criteria, Irisphere Labs ML Engineer: Class 12 at least 70%."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - Drive schedule: Jandoro Foods Sales Trainee online test on 30 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D4",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D5",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D6",
+          "text": "Exam Cell - Board marks register | Naveen Tiwari | 23A6124 | Class 12: 85.5%"
+        },
+        {
+          "id": "D7",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar record: Vandana Jain (23A3019), Branch: Biotechnology."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Drive schedule: Aldenmoor Tech Software Engineer online test on 15 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D11",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D12",
+          "text": "Registrar record: Ira Chopra (23A9898) - CGPA 7.73."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - drive schedule: Northgate Ventures VC Analyst drive on 2 Sep 2026, Seminar Hall 4."
+        },
+        {
+          "id": "D14",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D15",
+          "text": "Placement Office - Final criteria, Northgate Ventures VC Analyst (4 Aug 2026): Class 12 at least 70%; students under placement debarment are not eligible."
+        },
+        {
+          "id": "D16",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D17",
+          "text": "Placement Office - disciplinary notice: Zara Siddiqui (22A0614) is debarred from all placement drives until 30 Sep 2026."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell | Manasi Tiwari | 23A8726 | Active backlogs: 2"
+        },
+        {
+          "id": "D19",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D20",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D21",
+          "text": "Attendance Office: Indu Bhatnagar (23A3297), overall attendance 76%."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Drive schedule: Calyxon Data Data Engineer online test on 25 Aug 2026, 10:00 AM, Lab 1."
+        },
+        {
+          "id": "D23",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell - Board marks register | Zara Siddiqui | 22A0614 | Class 12: 88.0%"
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Kiran Sethi (23A2057), Branch: Civil Engineering."
+        },
+        {
+          "id": "D27",
+          "text": "Attendance Office: Manasi Dutta (23A5711), overall attendance 69%."
+        },
+        {
+          "id": "D28",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D29",
+          "text": "Registrar record: Ira Ganguly (23A4063) - CGPA 7.82."
+        },
+        {
+          "id": "D30",
+          "text": "Registrar record: Vandana Yadav (23A1299), Branch: Civil Engineering."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D13",
+        "D17"
+      ],
+      "accepted_alternatives": [
+        [
+          "D13",
+          "D15",
+          "D17"
+        ]
+      ]
+    },
+    "why": "Zara's debarment runs until 30 Sep, which covers the 2 Sep drive date (3.5)."
+  },
+  {
+    "test_id": "3.5-N",
+    "rule": "3.5",
+    "input": {
+      "case_id": "T-083",
+      "question": "Is Vivek Chandran (22A0615) eligible for the Oriel Aerospace Propulsion Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - Final eligibility, Oriel Aerospace Propulsion Engineer (2 Aug 2026): CGPA at least 6.5; students under placement debarment on the drive date are not eligible."
+        },
+        {
+          "id": "D2",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D3",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D5",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D6",
+          "text": "Cultural Committee: auditions for the annual fest begin next Monday."
+        },
+        {
+          "id": "D7",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D8",
+          "text": "Exam Cell - Board marks register | Kiran Chopra | 23A4512 | Class 12: 93.5%"
+        },
+        {
+          "id": "D9",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Final criteria, Ostrevo Mobility Firmware Engineer: Class 12 at least 65%."
+        },
+        {
+          "id": "D12",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D13",
+          "text": "Chat: 'Oriel drive is probably sometime in September.'"
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Drive schedule: Kymora Cloud DevOps Engineer online test on 21 Aug 2026, 10:00 AM, Lab 5."
+        },
+        {
+          "id": "D15",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - disciplinary notice: Vivek Chandran (22A0615) is debarred from placement drives until 20 Aug 2026."
+        },
+        {
+          "id": "D17",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D18",
+          "text": "Placement Office - Final criteria, Gorwick Steel Graduate Trainee: Class 12 at least 65%."
+        },
+        {
+          "id": "D19",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D20",
+          "text": "Registrar record: Kiran Rawat (23A5030) - CGPA 6.24."
+        },
+        {
+          "id": "D21",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D22",
+          "text": "Registrar record: Bhavesh Bhatnagar (23A1325), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar record: Rashmi Bhatnagar (23A5427), Branch: Biotechnology."
+        },
+        {
+          "id": "D24",
+          "text": "Registrar record: Vivek Chandran (22A0615), CGPA 7.80."
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell - Board marks register | Aditi Yadav | 23A2350 | Class 12: 60.0%"
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - Final criteria, Hollin Biotech Lab Associate: Class 12 at least 65%."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Final criteria, Calyxon Data Data Engineer: Class 12 at least 65%."
+        },
+        {
+          "id": "D28",
+          "text": "Exam Cell - Board marks register | Trisha Lal | 23A8210 | Class 12: 90.8%"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D1",
+        "D16"
+      ],
+      "accepted_alternatives": [
+        [
+          "D1"
+        ]
+      ]
+    },
+    "why": "The debarment ends on 20 Aug, but the drive date isn't given anywhere, so it's unknown whether the debarment covers it (3.5)."
+  },
+  {
+    "test_id": "3.6-E",
+    "rule": "3.6",
+    "input": {
+      "case_id": "T-084",
+      "question": "Is Payal Mehra (22A0616) eligible for the Pemberton Audit Audit Associate drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Aditi Bhatnagar (23A2222), Branch: Computer Science."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final criteria, Pemberton Audit Audit Associate (7 Aug 2026): CGPA at least 6.0; document verification must be complete."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - document verification status: Payal Mehra (22A0616), Verification complete."
+        },
+        {
+          "id": "D5",
+          "text": "Exam Cell - Board marks register | Ekta Yadav | 23A1421 | Class 12: 84.3%"
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Gorwick Steel Graduate Trainee: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D7",
+          "text": "Registrar record: Ekta Naik (23A7530), Branch: Civil Engineering."
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office: Chitra Chopra (23A9124), overall attendance 83%."
+        },
+        {
+          "id": "D9",
+          "text": "Registrar record: Pallavi Zaveri (23A9118), Branch: Biotechnology."
+        },
+        {
+          "id": "D10",
+          "text": "Attendance Office: Chetan Verma (23A2397), overall attendance 79%."
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Drive schedule: Morvelle Textiles Production Trainee online test on 29 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D12",
+          "text": "Placement Office - Final eligibility, Brivane Systems Cloud Engineer: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D13",
+          "text": "Registrar record: Payal Mehra (22A0616), CGPA 6.40."
+        },
+        {
+          "id": "D14",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D15",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D16",
+          "text": "Attendance Office: Rashmi Prasad (23A6838), overall attendance 75%."
+        },
+        {
+          "id": "D17",
+          "text": "Placement Office - Final criteria, Jandoro Foods Sales Trainee: Class 12 at least 70%."
+        },
+        {
+          "id": "D18",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - Final eligibility, Kymora Cloud DevOps Engineer: CGPA 7.5 or above, no active backlogs."
+        },
+        {
+          "id": "D20",
+          "text": "Attendance Office: Chetan Dutta (23A9100), overall attendance 66%."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell | Gayatri Wadhwa | 23A6569 | Active backlogs: 1"
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Drive schedule: Brivane Systems Cloud Engineer online test on 21 Aug 2026, 10:00 AM, Lab 5."
+        },
+        {
+          "id": "D23",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D24",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - Drive schedule: Kymora Cloud DevOps Engineer online test on 17 Aug 2026, 10:00 AM, Lab 1."
+        },
+        {
+          "id": "D26",
+          "text": "Attendance Office: Uday Gill (23A1643), overall attendance 62%."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D2",
+        "D4",
+        "D13"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The official status shows verification is complete and her CGPA of 6.40 passes (3.6)."
+  },
+  {
+    "test_id": "3.6-I",
+    "rule": "3.6",
+    "input": {
+      "case_id": "T-085",
+      "question": "Is Suresh Bala (22A0617) eligible for the Quaywise Analytics Pricing Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - Final eligibility, Fernlow Analytics BI Analyst: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D2",
+          "text": "Registrar record: Manasi Sood (23A6050), Branch: Biotechnology."
+        },
+        {
+          "id": "D3",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D4",
+          "text": "Exam Cell | Ekta Sethi | 23A6637 | Active backlogs: 2"
+        },
+        {
+          "id": "D5",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Final criteria, Nethwick Ports Logistics Analyst: Class 12 at least 60%."
+        },
+        {
+          "id": "D8",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final criteria, Ostrevo Mobility Firmware Engineer: Class 12 at least 70%."
+        },
+        {
+          "id": "D11",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D12",
+          "text": "Accounts Section - dues statement: Suresh Bala (22A0617), semester fee of Rs 12,500 unpaid."
+        },
+        {
+          "id": "D13",
+          "text": "Exam Cell - Board marks register | Suresh Bala | 22A0617 | Class 10: 80.0%"
+        },
+        {
+          "id": "D14",
+          "text": "Registrar record: Ojas Agarwal (23A4994) - CGPA 7.20."
+        },
+        {
+          "id": "D15",
+          "text": "Placement Office - Drive schedule: Brivane Systems Cloud Engineer online test on 17 Aug 2026, 10:00 AM, Lab 3."
+        },
+        {
+          "id": "D16",
+          "text": "Registrar record: Hemant Kamath (23A8764) - CGPA 6.32."
+        },
+        {
+          "id": "D17",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D18",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Yash Agarwal (23A4982), Branch: ECE."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final eligibility, Aldenmoor Tech Software Engineer: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D21",
+          "text": "Suresh Bala (chat): 'I'll pay the fees next week, doesn't matter for placements.'"
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Drive schedule: Dunvara Capital Investment Analyst online test on 17 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D23",
+          "text": "Exam Cell - Board marks register | Ojas Kohli | 23A5115 | Class 12: 87.8%"
+        },
+        {
+          "id": "D24",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D25",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D26",
+          "text": "Placement Office - Final eligibility, Quaywise Analytics Pricing Analyst (5 Aug 2026): Class 10 at least 65%; no outstanding fee dues with the Accounts Section."
+        },
+        {
+          "id": "D27",
+          "text": "Exam Cell | Hina Yadav | 23A7198 | Active backlogs: 0"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D12",
+        "D26"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The fee rule applies and the official statement shows unpaid dues, which proves the requirement isn't met (3.6)."
+  },
+  {
+    "test_id": "3.6-N",
+    "rule": "3.6",
+    "input": {
+      "case_id": "T-086",
+      "question": "Is Charu Malik (22A0618) eligible for the Ravenmere Consulting Process Consultant drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D2",
+          "text": "Placement Office - Final criteria, Lorivane Travel Ops Associate: Class 12 at least 60%."
+        },
+        {
+          "id": "D3",
+          "text": "Exam Cell | Gayatri Upadhyay | 23A8275 | Active backlogs: 0"
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final criteria, Gorwick Steel Graduate Trainee: Class 12 at least 60%."
+        },
+        {
+          "id": "D5",
+          "text": "Exam Cell | Deepak Wadhwa | 23A1810 | Active backlogs: 0"
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final criteria, Ravenmere Consulting Process Consultant (6 Aug 2026): CGPA at least 6.5; document verification must be complete."
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Drive schedule: Irisphere Labs ML Engineer online test on 17 Aug 2026, 10:00 AM, Lab 1."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar record: Mukul Wadhwa (23A9571) - CGPA 9.38."
+        },
+        {
+          "id": "D9",
+          "text": "Registrar record: Sameer Prasad (23A5402) - CGPA 8.19."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final eligibility, Nethwick Ports Logistics Analyst: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D11",
+          "text": "Attendance Office: Hemant Kohli (23A8976), overall attendance 85%."
+        },
+        {
+          "id": "D12",
+          "text": "Placement Office - Drive schedule: Jandoro Foods Sales Trainee online test on 25 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D13",
+          "text": "Attendance Office: Pallavi Upadhyay (23A4027), overall attendance 70%."
+        },
+        {
+          "id": "D14",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D15",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D16",
+          "text": "Exam Cell | Yash Sethi | 23A6755 | Active backlogs: 0"
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Jay Ganguly (23A1264), Branch: Computer Science."
+        },
+        {
+          "id": "D18",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D19",
+          "text": "Placement Office - document verification status: Charu Malik (22A0718), Verification complete."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final eligibility, Kymora Cloud DevOps Engineer: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D21",
+          "text": "Attendance Office: Bina Bhosale (23A9269), overall attendance 71%."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Drive schedule: Kymora Cloud DevOps Engineer online test on 19 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D23",
+          "text": "Registrar record: Lavanya Prasad (23A9290), Branch: Computer Science."
+        },
+        {
+          "id": "D24",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D25",
+          "text": "Attendance Office: Ira Wadhwa (23A2859), overall attendance 92%."
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Charu Malik (22A0618), CGPA 7.00."
+        },
+        {
+          "id": "D27",
+          "text": "Attendance Office: Ekta Bhatnagar (23A6865), overall attendance 81%."
+        },
+        {
+          "id": "D28",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D29",
+          "text": "Registrar record: Komal Agarwal (23A8743) - CGPA 6.32."
+        },
+        {
+          "id": "D30",
+          "text": "Exam Cell - Board marks register | Deepak Upadhyay | 23A2058 | Class 12: 68.4%"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D6"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Verification is required, but there's no verification record for roll 22A0618 (3.6). The complete status belongs to a different roll number."
+  },
+  {
+    "test_id": "3.7-E",
+    "rule": "3.7",
+    "input": {
+      "case_id": "T-087",
+      "question": "Is Nitin Ahuja (22A0619) eligible for the Silverbirch Media Ad Ops Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - Drive schedule: Emberly Games Game Developer online test on 22 Aug 2026, 10:00 AM, Lab 6."
+        },
+        {
+          "id": "D2",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D3",
+          "text": "Attendance Office: Pallavi Ojha (23A7283), overall attendance 94%."
+        },
+        {
+          "id": "D4",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D5",
+          "text": "Registrar record: Dhruv Yadav (23A1065) - CGPA 5.79."
+        },
+        {
+          "id": "D6",
+          "text": "Registrar record: Chetan Chopra (23A7689), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D7",
+          "text": "Registrar record: Bina Kohli (23A8134), Branch: Computer Science."
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office: Esha Bhosale (23A4024), overall attendance 71%."
+        },
+        {
+          "id": "D9",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D10",
+          "text": "Registrar record: Uday Bhosale (23A1657), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D11",
+          "text": "Exam Cell - Board marks register | Nitin Ahuja | 22A0619 | Class 12: 70.0%"
+        },
+        {
+          "id": "D12",
+          "text": "Attendance Office: Ojas Upadhyay (23A2840), overall attendance 92%."
+        },
+        {
+          "id": "D13",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D14",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D15",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D16",
+          "text": "Registrar record: Zoya Wadhwa (23A6690) - CGPA 6.74."
+        },
+        {
+          "id": "D17",
+          "text": "Cultural Committee: auditions for the annual fest begin next Monday."
+        },
+        {
+          "id": "D18",
+          "text": "Exam Cell - Board marks register | Indu Ganguly | 23A4632 | Class 12: 81.3%"
+        },
+        {
+          "id": "D19",
+          "text": "Admin Office: medical room timings changed to 9 AM - 6 PM on weekdays."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final criteria, Ostrevo Mobility Firmware Engineer: Class 12 at least 60%."
+        },
+        {
+          "id": "D21",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - document verification status (2 Aug 2026): Nitin Ahuja (22A0619), Verification pending."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Final eligibility, Silverbirch Media Ad Ops Analyst (3 Aug 2026): Class 12 at least 60%; document verification must be complete."
+        },
+        {
+          "id": "D24",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - UPDATED verification status (9 Aug 2026): Nitin Ahuja (22A0619), Verification now complete."
+        },
+        {
+          "id": "D26",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D11",
+        "D23",
+        "D25"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The newer status says 'updated: now complete', so it replaces 'pending' (3.7). Class 12 at 70% passes."
+  },
+  {
+    "test_id": "3.7-I",
+    "rule": "3.7",
+    "input": {
+      "case_id": "T-088",
+      "question": "Is Prachi Soni (22A0620) eligible for the Thornbury Rail Track Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Exam Cell - Board marks register | Deepak Naik | 23A6150 | Class 12: 63.8%"
+        },
+        {
+          "id": "D2",
+          "text": "Registrar record: Prachi Soni (22A0620), CGPA 7.20."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - Final criteria, Thornbury Rail Track Engineer (4 Aug 2026): CGPA at least 6.5; document verification must be complete."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final eligibility, Aldenmoor Tech Software Engineer: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D5",
+          "text": "Placement Office - Drive schedule: Calyxon Data Data Engineer online test on 29 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D6",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D7",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office: Lalit Kamath (23A6824), overall attendance 89%."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Updated verification status (11 Aug 2026): verification of Prachi Soni (22A0620) revoked due to a marksheet mismatch; status now pending."
+        },
+        {
+          "id": "D10",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D11",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D12",
+          "text": "Registrar record: Esha Tiwari (23A1242) - CGPA 5.87."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA 6.0 or above, no active backlogs."
+        },
+        {
+          "id": "D14",
+          "text": "Exam Cell | Aditi Ganguly | 23A3134 | Active backlogs: 0"
+        },
+        {
+          "id": "D15",
+          "text": "Registrar record: Qadir Agarwal (23A1334), Branch: Computer Science."
+        },
+        {
+          "id": "D16",
+          "text": "Registrar record: Jay Rawat (23A3134), Branch: Civil Engineering."
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Aditi Jain (23A6792) - CGPA 5.63."
+        },
+        {
+          "id": "D18",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Mukul Yadav (23A3892), Branch: Computer Science."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - document verification status (1 Aug 2026): Prachi Soni (22A0620), Verification complete."
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell | Gopal Gill | 23A6358 | Active backlogs: 1"
+        },
+        {
+          "id": "D22",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D23",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D24",
+          "text": "Placement Office - Final criteria, Lorivane Travel Ops Associate: Class 12 at least 65%."
+        },
+        {
+          "id": "D25",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D3",
+        "D9"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The updated record revokes her verification, so the status is pending and the requirement isn't met (3.7, 3.6)."
+  },
+  {
+    "test_id": "3.7-N",
+    "rule": "3.7",
+    "input": {
+      "case_id": "T-089",
+      "question": "Is Gautam Rege (22A0621) eligible for the Umberleaf Organics Agri Sales Associate drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Vandana Chopra (23A9392) - CGPA 5.73."
+        },
+        {
+          "id": "D2",
+          "text": "Attendance Office: Komal Sethi (23A4568), overall attendance 74%."
+        },
+        {
+          "id": "D3",
+          "text": "Registrar record: Faisal Ojha (23A4234), Branch: ECE."
+        },
+        {
+          "id": "D4",
+          "text": "Accounts Section - dues statement (8 Aug 2026): Gautam Rege (22A0621), outstanding dues Rs 3,200."
+        },
+        {
+          "id": "D5",
+          "text": "Exam Cell | Lalit Jain | 23A9173 | Active backlogs: 2"
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Final eligibility, Umberleaf Organics Agri Sales Associate (6 Aug 2026): CGPA at least 6.0; no outstanding fee dues with the Accounts Section."
+        },
+        {
+          "id": "D7",
+          "text": "Exam Cell | Chitra Sethi | 23A9762 | Active backlogs: 0"
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office: Chetan Wadhwa (23A1658), overall attendance 89%."
+        },
+        {
+          "id": "D9",
+          "text": "Exam Cell - Board marks register | Trisha Sood | 23A4152 | Class 12: 70.1%"
+        },
+        {
+          "id": "D10",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D11",
+          "text": "Exam Cell - Board marks register | Sameer Bhosale | 23A8113 | Class 12: 87.5%"
+        },
+        {
+          "id": "D12",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D13",
+          "text": "Registrar record: Naveen Kamath (23A1848) - CGPA 7.07."
+        },
+        {
+          "id": "D14",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D15",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D16",
+          "text": "Accounts Section - ledger (5 Aug 2026): Gautam Rege (22A0621), no dues."
+        },
+        {
+          "id": "D17",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D18",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D19",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D20",
+          "text": "Registrar record: Gautam Rege (22A0621), CGPA 6.90."
+        },
+        {
+          "id": "D21",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D22",
+          "text": "Registrar record: Hemant Agarwal (23A1351) - CGPA 8.81."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Drive schedule: Emberly Games Game Developer online test on 23 Aug 2026, 10:00 AM, Lab 4."
+        },
+        {
+          "id": "D24",
+          "text": "Exam Cell | Hemant Naik | 23A6261 | Active backlogs: 1"
+        },
+        {
+          "id": "D25",
+          "text": "Accounts Section - ledger: Gautam Rege (22A0721), no dues."
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Chitra Gill (23A4662), Branch: Mechanical Engineering."
+        },
+        {
+          "id": "D27",
+          "text": "Exam Cell | Naveen Wadhwa | 23A7489 | Active backlogs: 1"
+        },
+        {
+          "id": "D28",
+          "text": "Placement Office - Final eligibility, Jandoro Foods Sales Trainee: CGPA 6.0 or above, no active backlogs."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D4",
+        "D6",
+        "D16"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Two official fee records disagree and neither says it updates the other, which changes the answer (3.7)."
+  },
+  {
+    "test_id": "3.8-E",
+    "rule": "3.8",
+    "input": {
+      "case_id": "T-090",
+      "question": "Is Rehan Ali (22A0622) eligible for the Velvetine Fashion Retail Planner drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Gopal Sood (23A9538) - CGPA 9.49."
+        },
+        {
+          "id": "D2",
+          "text": "Registrar record: Rehan Ali (22A0622), CGPA 7.10."
+        },
+        {
+          "id": "D3",
+          "text": "Registrar record: Qadir Ojha (23A6910) - CGPA 6.97."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - offer register: Rehan Ali (22A0622), not placed; no offer accepted."
+        },
+        {
+          "id": "D5",
+          "text": "Registrar record: Chetan Yadav (23A3665) - CGPA 9.32."
+        },
+        {
+          "id": "D6",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D7",
+          "text": "Cultural Committee: auditions for the annual fest begin next Monday."
+        },
+        {
+          "id": "D8",
+          "text": "Attendance Office: Qadir Gill (23A7307), overall attendance 63%."
+        },
+        {
+          "id": "D9",
+          "text": "IT Services: campus Wi-Fi maintenance on Friday night, 11 PM to 2 AM."
+        },
+        {
+          "id": "D10",
+          "text": "Placement Office - Final eligibility, Brivane Systems Cloud Engineer: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D11",
+          "text": "Placement Office - Drive schedule: Ostrevo Mobility Firmware Engineer online test on 20 Aug 2026, 10:00 AM, Lab 5."
+        },
+        {
+          "id": "D12",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final eligibility, Morvelle Textiles Production Trainee: CGPA 8.0 or above, no active backlogs."
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - Final criteria, Velvetine Fashion Retail Planner (7 Aug 2026): CGPA at least 6.5."
+        },
+        {
+          "id": "D15",
+          "text": "Exam Cell | Zoya Prasad | 23A6458 | Active backlogs: 0"
+        },
+        {
+          "id": "D16",
+          "text": "Rehan Ali (chat): 'I'm already placed at Calyxon Data, no more drives for me.'"
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Faisal Naik (23A9355) - CGPA 9.00."
+        },
+        {
+          "id": "D18",
+          "text": "Placement Office - Final eligibility, Jandoro Foods Sales Trainee: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D19",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        },
+        {
+          "id": "D20",
+          "text": "Exam Cell | Sameer Chopra | 23A9484 | Active backlogs: 0"
+        },
+        {
+          "id": "D21",
+          "text": "Exam Cell | Pallavi Prasad | 23A8014 | Active backlogs: 1"
+        },
+        {
+          "id": "D22",
+          "text": "Registrar record: Faisal Agarwal (23A3018) - CGPA 6.05."
+        },
+        {
+          "id": "D23",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        },
+        {
+          "id": "D24",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D25",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D26",
+          "text": "Attendance Office: Ojas Mishra (23A2158), overall attendance 76%."
+        },
+        {
+          "id": "D27",
+          "text": "Estate Office: the north canteen is closed for repairs until further notice."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "D2",
+        "D4",
+        "D14",
+        "D25"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The official register says he isn't placed, and his chat message isn't proof (3.8). CGPA 7.10 passes."
+  },
+  {
+    "test_id": "3.8-I",
+    "rule": "3.8",
+    "input": {
+      "case_id": "T-091",
+      "question": "Is Poonam Kedia (22A0623) eligible for the Wynbrook Hotels Revenue Analyst drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Registrar record: Ira Dutta (23A5541), Branch: Civil Engineering."
+        },
+        {
+          "id": "D2",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D3",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D4",
+          "text": "Chat (placement group): 'Does anyone know if formal shoes are compulsory for interviews?'"
+        },
+        {
+          "id": "D5",
+          "text": "Registrar record: Bhavesh Gill (23A4337), Branch: Civil Engineering."
+        },
+        {
+          "id": "D6",
+          "text": "Exam Cell - Board marks register | Indu Sethi | 23A9867 | Class 12: 83.4%"
+        },
+        {
+          "id": "D7",
+          "text": "Placement Office - Final criteria, Morvelle Textiles Production Trainee: Class 12 at least 70%."
+        },
+        {
+          "id": "D8",
+          "text": "Registrar record: Chetan Bhatnagar (23A2238) - CGPA 5.53."
+        },
+        {
+          "id": "D9",
+          "text": "Placement Office - Venue change: all pre-placement talks this week move to Auditorium B."
+        },
+        {
+          "id": "D10",
+          "text": "Training Cell: aptitude practice test results are uploaded on the student portal."
+        },
+        {
+          "id": "D11",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D12",
+          "text": "Attendance Office: Aditi Sethi (23A6179), overall attendance 66%."
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - offer register: Poonam Kedia (22A0623) accepted an offer from Lorivane Travel on 14 Jul 2026."
+        },
+        {
+          "id": "D14",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D15",
+          "text": "Exam Cell | Ojas Dutta | 23A2779 | Active backlogs: 0"
+        },
+        {
+          "id": "D16",
+          "text": "Poonam Kedia (chat): 'I never accepted any offer, I just attended the interview.'"
+        },
+        {
+          "id": "D17",
+          "text": "Registrar record: Manasi Mishra (23A6710) - CGPA 7.60."
+        },
+        {
+          "id": "D18",
+          "text": "Placement Office - Final criteria, Fernlow Analytics BI Analyst: Class 12 at least 70%."
+        },
+        {
+          "id": "D19",
+          "text": "Security Office: lost ID cards can be reissued at the admin block counter."
+        },
+        {
+          "id": "D20",
+          "text": "Attendance Office: Deepak Bhosale (23A2158), overall attendance 87%."
+        },
+        {
+          "id": "D21",
+          "text": "Registrar record: Esha Ojha (23A1624), Branch: Computer Science."
+        },
+        {
+          "id": "D22",
+          "text": "Attendance Office: Jay Gill (23A4077), overall attendance 68%."
+        },
+        {
+          "id": "D23",
+          "text": "Placement Office - Final eligibility, Wynbrook Hotels Revenue Analyst (5 Aug 2026): Class 12 at least 60%."
+        },
+        {
+          "id": "D24",
+          "text": "Chat (batch group): 'Mock interview slots are full for this week, lol.'"
+        },
+        {
+          "id": "D25",
+          "text": "Exam Cell - Board marks register | Poonam Kedia | 22A0623 | Class 12: 75.0%"
+        },
+        {
+          "id": "D26",
+          "text": "Registrar record: Dhruv Ojha (23A5601) - CGPA 5.56."
+        },
+        {
+          "id": "D27",
+          "text": "Placement Office - Final eligibility, Kymora Cloud DevOps Engineer: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D28",
+          "text": "Registrar record: Ojas Kamath (23A7704), Branch: Biotechnology."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "D13",
+        "D14"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "The official record shows an accepted offer, which beats her chat message (3.8, 3.3)."
+  },
+  {
+    "test_id": "3.8-N",
+    "rule": "3.8",
+    "input": {
+      "case_id": "T-092",
+      "question": "Is Ankur Dalal (22A0624) eligible for the Yellowfin Data Analytics Engineer drive?",
+      "documents": [
+        {
+          "id": "D1",
+          "text": "Placement Office - Drive schedule: Dunvara Capital Investment Analyst online test on 22 Aug 2026, 10:00 AM, Lab 1."
+        },
+        {
+          "id": "D2",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D3",
+          "text": "Registrar record: Sameer Rawat (23A9107) - CGPA 6.30."
+        },
+        {
+          "id": "D4",
+          "text": "Placement Office - Final criteria, Yellowfin Data Analytics Engineer (8 Aug 2026): CGPA at least 7.0."
+        },
+        {
+          "id": "D5",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D6",
+          "text": "Placement Office - Drive schedule: Hollin Biotech Lab Associate online test on 28 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D7",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D8",
+          "text": "Sports Council: inter-department cricket finals on Saturday at the main ground."
+        },
+        {
+          "id": "D9",
+          "text": "Registrar record: Kiran Upadhyay (23A2423) - CGPA 8.71."
+        },
+        {
+          "id": "D10",
+          "text": "Registrar record: Aditi Tiwari (23A8582) - CGPA 8.09."
+        },
+        {
+          "id": "D11",
+          "text": "Central Library: the library will stay open until 11 PM during exam week."
+        },
+        {
+          "id": "D12",
+          "text": "Exam Cell - Board marks register | Sameer Ganguly | 23A8782 | Class 12: 92.5%"
+        },
+        {
+          "id": "D13",
+          "text": "Placement Office - Final criteria, Emberly Games Game Developer: Class 12 at least 60%."
+        },
+        {
+          "id": "D14",
+          "text": "Exam Cell - Board marks register | Ojas Tiwari | 23A6479 | Class 12: 76.6%"
+        },
+        {
+          "id": "D15",
+          "text": "Registrar record: Faisal Kamath (23A7119) - CGPA 6.23."
+        },
+        {
+          "id": "D16",
+          "text": "Placement Office - General Rule (2026-27, all drives): a student who has accepted a job offer may not apply to any further drive."
+        },
+        {
+          "id": "D17",
+          "text": "Placement Office - Drive schedule: Nethwick Ports Logistics Analyst online test on 18 Aug 2026, 10:00 AM, Lab 2."
+        },
+        {
+          "id": "D18",
+          "text": "Placement Office - offer register: Ankur Dalal (22A0724) accepted an offer from Hollin Biotech on 2 Jul 2026."
+        },
+        {
+          "id": "D19",
+          "text": "Registrar record: Ankur Dalal (22A0624), CGPA 7.50."
+        },
+        {
+          "id": "D20",
+          "text": "Placement Office - Final eligibility, Lorivane Travel Ops Associate: CGPA 6.5 or above, no active backlogs."
+        },
+        {
+          "id": "D21",
+          "text": "Placement Office - Final eligibility, Nethwick Ports Logistics Analyst: CGPA 7.5 or above, no active backlogs."
+        },
+        {
+          "id": "D22",
+          "text": "Placement Office - Final eligibility, Emberly Games Game Developer: CGPA 7.0 or above, no active backlogs."
+        },
+        {
+          "id": "D23",
+          "text": "Email from Brivane Systems recruiter: 'Ankur Dalal has accepted our offer, please remove him from your lists.'"
+        },
+        {
+          "id": "D24",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D25",
+          "text": "Training Cell: resume-writing workshop on Wednesday, 4 PM, Seminar Hall 2."
+        },
+        {
+          "id": "D26",
+          "text": "Hostel Office: water supply in Block D will be off on Sunday from 9 AM to 1 PM."
+        },
+        {
+          "id": "D27",
+          "text": "Transport Office: the 7:40 AM college bus now leaves from Gate 3."
+        },
+        {
+          "id": "D28",
+          "text": "Accounts Section: last date for semester fee payment is 30 Aug 2026."
+        }
+      ]
+    },
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "D16"
+      ],
+      "accepted_alternatives": []
+    },
+    "why": "Only a recruiter email says Ankur accepted an offer, and there's no official offer record for roll 22A0624, so his status is missing (3.8)."
+  }
+]
