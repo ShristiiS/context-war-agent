@@ -44,6 +44,15 @@ STEP 4 - Verdict for each candidate value: "pass", "fail" or "unknown", using th
   ("at least"/"not less than" include the limit; "more than"/"exceeding"/"above" exclude it;
   "at most"/"a maximum of" include it; "less than"/"fewer than"/"under"/"below" exclude it).
 
+EXTRA RULES
+- The date printed on a policy or notice is the date it was ISSUED, not the drive date. Use a drive date only
+  from a document that states it. Never work out a date format from other dates or from what seems likely.
+- "doubt_ids" is ONLY for official notices saying some records are wrong/being corrected WITHOUT saying which.
+  A record that an official correction clearly replaces is not a doubt - it is simply not used.
+- "gap_ids" is ONLY for official records that say THIS value is pending / awaited / under review.
+- List a person as a candidate only if the name rules in STEP 1 allow it to be the same person. An added or
+  changed surname (e.g. "Dhanuka-Shah" vs "Dhanuka") is a different person - do not list them.
+
 Answer ONLY with JSON:
 {
   "rule_id": "<from the rule>",

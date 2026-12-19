@@ -192,7 +192,7 @@ def call(system, user_content):
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.load(r)
             usage = data.get("usage") or {}
             raw = extract_text(data)
@@ -494,7 +494,7 @@ def evidence_score(submitted, expected_sets):
             score = 60.0
         else:
             matching = len(set(submitted) & set(expected))
-            score = 60.0 * matching / denom
+            score = 120.0 * matching / denom
         if score > best:
             best = score
     return best
@@ -555,6 +555,9 @@ def decide_case(case, sheet):
 
     if conflicts:
         ids = []
+        for rule in as_list(sheet.get("rules")):
+            if isinstance(rule, dict):
+                ids.extend(rule_source_ids(rule))
         for conflict in conflicts:
             if isinstance(conflict, dict):
                 for item in as_list(conflict.get("values")):
