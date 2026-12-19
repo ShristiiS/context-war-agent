@@ -639,13 +639,14 @@ def chosen_values(answer, rule, verdict=None):
     return chosen
 
 
-def value_cite_ids(item):
+def value_cite_ids(item, include_also=True):
     ids = []
     if isinstance(item, dict) and item.get("source_id") not in (None, ""):
         ids.append(str(item.get("source_id")))
-        for aid in as_list(item.get("also_ids")):
-            if aid not in (None, ""):
-                ids.append(str(aid))
+        if include_also:
+            for aid in as_list(item.get("also_ids")):
+                if aid not in (None, ""):
+                    ids.append(str(aid))
     return ids
 
 
@@ -685,7 +686,7 @@ def row_evidence_parts(row):
             policy, waivers = split_rule_sources([easy.get("rule") or {}])
             records = []
             for item in chosen_values(easy.get("answer"), easy.get("rule"), "fail"):
-                records.extend(value_cite_ids(item))
+                records.extend(value_cite_ids(item, include_also=False))
             records.extend(helper_ids(easy.get("answer")))
             return policy, waivers, records
         policy, waivers = split_rule_sources([m.get("rule") or {} for m in members])
@@ -714,7 +715,7 @@ def row_evidence_parts(row):
     if outcome == "fail":
         records = []
         for item in chosen_values(answer, rule, "fail"):
-            records.extend(value_cite_ids(item))
+            records.extend(value_cite_ids(item, include_also=False))
         records.extend(helper_ids(answer))
         return policy, waivers, records
     if outcome == "pass":
@@ -819,8 +820,64 @@ def effective_rows(rule_rows):
     return combined
 
 
-def build_evidence(decision, sheet, rule_rows, texts):
+def cited_rules_of(row):
+    if not row:
+        return []
+    if row.get("kind") == "alternatives":
+        members = row.get("members") or []
+        if row.get("outcome") == "fail" and members:
+            easy = min(members, key=lambda m: limit_ease(m.get("rule") or {}))
+            return [easy.get("rule") or {}]
+        return [m.get("rule") or {} for m in members]
+    return [row.get("rule") or {}]
+
+
+def replaced_by_of(answer):
+    value = (answer or {}).get("replaced_by")
+    if value in (None, "", "null"):
+        return ""
+    return str(value).strip()
+
+
+def add_replaced_sources(evidence, cited_rules, all_rows, texts):
+    evidence = list(evidence or [])
+    cited = {}
+    for rule in cited_rules:
+        rid = str((rule or {}).get("rule_id") or "")
+        if rid and rid not in cited:
+            cited[rid] = rule
+    extras = {}
+    for row in all_rows or []:
+        if row.get("applies") != "no":
+            continue
+        target = replaced_by_of(row.get("answer"))
+        if not target or target not in cited:
+            continue
+        extras.setdefault(target, [])
+        for sid in rule_source_ids(row.get("rule") or {}):
+            if sid not in extras[target]:
+                extras[target].append(sid)
+    for target, skipped_ids in extras.items():
+        sources = [sid for sid in rule_source_ids(cited[target]) if sid in evidence]
+        if not sources:
+            continue
+        for sid in skipped_ids:
+            while sid in evidence:
+                evidence.remove(sid)
+        sources = [sid for sid in rule_source_ids(cited[target]) if sid in evidence]
+        if not sources:
+            continue
+        insert_at = max(evidence.index(sid) for sid in sources) + 1
+        for sid in skipped_ids:
+            if sid in texts and sid not in evidence:
+                evidence.insert(insert_at, sid)
+                insert_at += 1
+    return evidence
+
+
+def build_evidence(decision, sheet, rule_rows, texts, all_rows=None):
     rows = [row for row in rule_rows if row.get("outcome") != "skipped"]
+    cited = []
     if decision == "eligible":
         policy, mid, records = [], [], []
         for row in rows:
@@ -828,22 +885,30 @@ def build_evidence(decision, sheet, rule_rows, texts):
             policy.extend(p)
             mid.extend(m)
             records.extend(r)
-        return order_evidence(policy, mid, records, texts)[:5]
-    if decision == "ineligible":
+            cited.extend(cited_rules_of(row))
+        evidence = order_evidence(policy, mid, records, texts)
+    elif decision == "ineligible":
         fails = [row for row in rows if row.get("outcome") == "fail"]
         row = smallest_row(fails, texts)
         if row:
-            return row_evidence(row, texts)[:5]
-        return unique_ids(as_list(sheet.get("status_source_ids")), texts)[:5]
-    bad = [row for row in rows if row.get("outcome") != "pass"]
-    row = smallest_row(bad, texts)
-    if row:
-        return row_evidence(row, texts)[:5]
-    ids = [str(x) for x in as_list(sheet.get("status_source_ids"))]
-    for conflict in as_list(sheet.get("conflicts")):
-        if isinstance(conflict, dict):
-            ids.extend(conflict_sources(conflict))
-    return unique_ids(ids, texts)[:5]
+            evidence = row_evidence(row, texts)
+            cited = cited_rules_of(row)
+        else:
+            evidence = unique_ids(as_list(sheet.get("status_source_ids")), texts)
+    else:
+        bad = [row for row in rows if row.get("outcome") != "pass"]
+        row = smallest_row(bad, texts)
+        if row:
+            evidence = row_evidence(row, texts)
+            cited = cited_rules_of(row)
+        else:
+            ids = [str(x) for x in as_list(sheet.get("status_source_ids"))]
+            for conflict in as_list(sheet.get("conflicts")):
+                if isinstance(conflict, dict):
+                    ids.extend(conflict_sources(conflict))
+            evidence = unique_ids(ids, texts)
+    evidence = add_replaced_sources(evidence, cited, all_rows if all_rows is not None else rule_rows, texts)
+    return evidence[:5]
 
 
 def evidence_score(submitted, expected_sets):
@@ -979,6 +1044,7 @@ def decide_case(case, sheet):
             "answer": answer,
             "outcome": outcome,
             "applies": applies,
+            "replaced_by": replaced_by_of(answer),
             "alt_group": rule.get("_alt_group"),
         })
 
@@ -989,7 +1055,7 @@ def decide_case(case, sheet):
         decision = "insufficient_info"
     else:
         decision = "eligible"
-    evidence = build_evidence(decision, sheet, decided, texts)
+    evidence = build_evidence(decision, sheet, decided, texts, rule_rows)
     return {
         "decision": decision,
         "evidence": evidence,

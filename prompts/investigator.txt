@@ -74,11 +74,24 @@ EXTRA RULES
 - If a value is worked out from several records (e.g. a backlog register plus clearance results), list the
   other records used in "also_ids". For a FAIL, cite only the record(s) needed to prove the fail.
 - If several records give the same value (copies, or a re-check that confirms it), list the ORIGINAL record first.
+- An earlier record is replaced ONLY if the later record SAYS so (names it, or says corrected / updated /
+  revised / supersedes / lifted / revoked / re-evaluated). A later record from any office that just gives a
+  different value, without saying it replaces the earlier one, is a CONFLICT - even if it is called "verified".
+- A date in a policy's heading or next to its title is NOT the drive date. Use a drive date only from text that
+  says it is the drive / test / interview date.
+- For a rule that requires a STATUS, the status record is a found value: status "found", value = the status
+  (e.g. "pending"), verdict pass or fail. Do not mark it pending/missing.
+- "also_ids" ONLY for records that are each NEEDED to prove the value (e.g. a backlog register plus its
+  clearance results). NEVER copies, confirming re-checks, records that were replaced or corrected, or the
+  other record of a conflict.
+- If your verdict uses a date or fact from another document (e.g. the drive date), list it in "used_helper_ids".
+- If this rule does not apply because a waiver/exception replaces it, also give "replaced_by": "<rule_id>".
 
 Answer ONLY with JSON:
 {
   "rule_id": "<from the rule>",
   "applies": "yes|no|unknown",
+  "replaced_by": "<rule_id or null>",
   "candidates": [
     {"student": "<name as in the record>", "id": "<the student's ID as in the record, or null>",
      "status": "found|pending|missing|conflict",
