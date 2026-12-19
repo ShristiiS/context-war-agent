@@ -316,7 +316,13 @@
       flex-wrap: wrap;
     }
 
-    .docs-actions select { width: auto; min-width: 220px; }
+    .docs-table th:nth-child(3),
+    .docs-table th:nth-child(4),
+    .docs-table td:nth-child(3),
+    .docs-table td:nth-child(4) {
+      white-space: nowrap;
+      width: 1%;
+    }
 
     .docs-table-wrap { overflow-x: auto; }
 
@@ -697,12 +703,6 @@
             <p>The label is what the agent found by reading each document.</p>
           </div>
           <div class="docs-actions">
-            <select id="sample-select" aria-label="Sample packet">
-              <option value="0">Kavya · Orbilon Data Analyst</option>
-              <option value="1">Riya · Corvex Analyst</option>
-              <option value="2">Ishaan · Nexlify SDE</option>
-            </select>
-            <button type="button" class="btn" id="load-sample">Load sample</button>
             <button type="button" class="btn" id="clear-all">Clear all</button>
           </div>
         </div>
@@ -803,44 +803,6 @@
   <footer>All names and records are fictional · klymb.ai Vibe Code Hackathon</footer>
 
   <script>
-    const SAMPLES = [
-      {
-        name: "Kavya Raghunathan",
-        roll: "22A0102",
-        company: "Orbilon Analytics – Data Analyst",
-        docs: [
-          { id: "D1", text: "Placement Office – Final eligibility criteria, Orbilon Analytics Data Analyst: Class 12 aggregate of at least 65% and attendance of at least 75%." },
-          { id: "D2", text: "Placement Office – Draft criteria (prepared 9 Aug, not approved), Orbilon Analytics Data Analyst: Class 12 aggregate of at least 75%." },
-          { id: "D3", text: "Board Results Cell – Kavya Raghunathan (22A0102): Class 12 aggregate 71.4%." },
-          { id: "D4", text: "Academic Section – Attendance record: Kavya Raghunathan (22A0102), 80%." },
-          { id: "D5", text: "Academic Section – Attendance record: Kavya Raghavan (22A0202), 61%." },
-          { id: "D6", text: "WhatsApp forward: \"Kavya's attendance is only 70%, I saw it on the board.\"" }
-        ]
-      },
-      {
-        name: "Riya Sen",
-        roll: "21CS044",
-        company: "Corvex – Analyst",
-        docs: [
-          { id: "D1", text: "Placement Office – Final eligibility criteria, Corvex Analyst: CGPA of at least 7.0." },
-          { id: "D2", text: "Registrar – Grade sheet: Riya Sen (21CS044), CGPA 7.3." },
-          { id: "D3", text: "Controller of Examinations – Correction: this replaces the grade sheet issued earlier for Riya Sen (21CS044). Corrected CGPA 6.8." },
-          { id: "D4", text: "Email from Riya Sen: \"My CGPA is 7.3, please consider me for Corvex.\"" }
-        ]
-      },
-      {
-        name: "Ishaan Verma",
-        roll: "22B0310",
-        company: "Nexlify – SDE",
-        docs: [
-          { id: "D1", text: "Placement Office – Final eligibility criteria, Nexlify SDE: CGPA of at least 7.5 and zero active backlogs." },
-          { id: "D2", text: "Registrar – Grade sheet: Ishaan Verma (22B0310), CGPA 8.1." },
-          { id: "D3", text: "Examination Cell – Backlog status: Ishaan Verma (22B0310), supplementary examination result pending." },
-          { id: "D4", text: "Friend's chat: \"Ishaan cleared everything, he has no backlogs.\"" }
-        ]
-      }
-    ];
-
     function loadDocs() {
       try {
         const raw = localStorage.getItem("cw_docs");
@@ -908,8 +870,6 @@
     const addBtn = document.getElementById("add-btn");
     const addOk = document.getElementById("add-ok");
     const addDupEl = document.getElementById("add-dup");
-    const sampleSelect = document.getElementById("sample-select");
-    const loadSampleBtn = document.getElementById("load-sample");
     const clearAllBtn = document.getElementById("clear-all");
     const docsCount = document.getElementById("docs-count");
     const docsBody = document.getElementById("docs-body");
@@ -1024,26 +984,6 @@
       return nextId();
     }
 
-    function fillStudentFromSample(sample) {
-      const nameEl = document.getElementById("stu-name");
-      const rollEl = document.getElementById("stu-roll");
-      const companyEl = document.getElementById("stu-company");
-      if (nameEl) nameEl.value = sample.name;
-      if (rollEl) rollEl.value = sample.roll;
-      if (companyEl) companyEl.value = sample.company;
-    }
-
-    function applySample(index) {
-      const sample = SAMPLES[index];
-      if (!sample) return;
-      docs = sample.docs.map(function (d) {
-        return { id: d.id, text: d.text, label: "", via: "Sample" };
-      });
-      saveDocs(docs);
-      fillStudentFromSample(sample);
-      renderDocs();
-    }
-
     function renderDocs() {
       docsCount.textContent = "(" + docs.length + ")";
       while (docsBody.firstChild) docsBody.removeChild(docsBody.firstChild);
@@ -1053,7 +993,7 @@
         tr.className = "empty-row";
         const td = document.createElement("td");
         td.colSpan = 5;
-        td.textContent = "No documents yet. Upload a file, add one, or load a sample.";
+        td.textContent = "No documents yet. Upload a file or paste documents above.";
         tr.appendChild(td);
         docsBody.appendChild(tr);
         return;
@@ -1300,10 +1240,6 @@
       const result = importText(addText.value, "pasted text");
       showImportOutcome("add", result);
       if (!result.error && result.added > 0) addText.value = "";
-    });
-
-    loadSampleBtn.addEventListener("click", function () {
-      applySample(parseInt(sampleSelect.value, 10) || 0);
     });
 
     clearAllBtn.addEventListener("click", function () {
@@ -1634,8 +1570,7 @@
     });
 
     docs = loadDocs();
-    if (!docs.length) applySample(0);
-    else renderDocs();
+    renderDocs();
     fillApiFromDocs();
   </script>
 </body>
