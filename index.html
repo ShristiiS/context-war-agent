@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Context War</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b1b3f;
+      --blue: #3b6cf6;
+      --page: #f4f6fa;
+      --text: #101828;
+      --muted: #667085;
+      --border: #eaecf0;
+      --input-border: #d0d5dd;
+      --btn-text: #344054;
+      --sub: #c3cde4;
+      --green-bg: #ecfdf3;
+      --green-text: #067647;
+      --green-ring: #17b26a;
+      --red-bg: #fef3f2;
+      --red-text: #b42318;
+      --red-ring: #f04438;
+      --amber-bg: #fffaeb;
+      --amber-text: #b54708;
+      --amber-ring: #f79009;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 28px 0 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 32px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    header .sub {
+      margin: 0;
+      color: var(--sub);
+      max-width: 720px;
+      font-size: 15px;
+    }
+
+    .tabs-wrap {
+      margin-top: -36px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px;
+      box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+      gap: 4px;
+    }
+
+    .tabs button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--btn-text);
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    main {
+      padding: 28px 0 48px;
+    }
+
+    section[hidden] { display: none; }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--input-border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    .btn {
+      appearance: none;
+      background: #fff;
+      color: var(--btn-text);
+      border: 1px solid var(--input-border);
+      border-radius: 9px;
+      padding: 11px 18px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+
+    .err {
+      color: var(--red-text);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .uni-card h2 { margin-bottom: 4px; }
+
+    .dropzone {
+      margin-top: 16px;
+      border: 2px dashed #c7d2fe;
+      border-radius: 12px;
+      background: #f8faff;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .dropzone.over { border-color: var(--blue); background: #eef3ff; }
+
+    .dropzone .browse { color: var(--blue); font-weight: 600; }
+
+    .file-name {
+      min-height: 20px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .file-name.ready { color: #344054; }
+
+    .file-name.ok { color: #067647; }
+
+    .file-name.warn { color: #b54708; }
+
+    .file-name.err { color: #b42318; }
+
+    .file-dup {
+      min-height: 0;
+      margin: -6px 0 12px;
+      font-size: 13px;
+      color: #b54708;
+    }
+
+    .btn.full { width: 100%; }
+
+    #add-text { margin-top: 16px; }
+
+    .add-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .add-ok {
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #067647;
+      text-align: right;
+    }
+
+    .add-ok.warn { color: #b54708; }
+
+    .add-ok.err { color: #b42318; }
+
+    .add-dup {
+      min-height: 0;
+      margin-top: 4px;
+      font-size: 13px;
+      color: #b54708;
+      text-align: right;
+    }
+
+    .uni-card .err { margin-top: 8px; min-height: 18px; }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid;
+      box-shadow: 0 8px 24px rgba(16, 24, 40, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .toast.success { background: #ecfdf3; color: #067647; border-color: #abefc6; }
+    .toast.warning { background: #fffaeb; color: #b54708; border-color: #fedf89; }
+    .toast.error { background: #fef3f2; color: #b42318; border-color: #fecdca; }
+
+    .docs-card {
+      margin-top: 16px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .docs-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+
+    .docs-head h2 { margin: 0 0 4px; }
+
+    .docs-count { color: var(--muted); font-weight: 600; }
+
+    .docs-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .docs-actions select { width: auto; min-width: 220px; }
+
+    .docs-table-wrap { overflow-x: auto; }
+
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .docs-table th {
+      font-size: 12px;
+      color: #667085;
+      background: #f9fafb;
+      text-align: left;
+      font-weight: 600;
+      padding: 10px 16px;
+    }
+
+    .docs-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eaecf0;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    .docs-table td.id { font-weight: 700; white-space: nowrap; }
+
+    .docs-table td.doc-text { color: var(--text); }
+
+    .label-pill {
+      display: inline-block;
+      background: #eef3ff;
+      color: #3b6cf6;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .label-empty { color: #98a2b3; }
+
+    .btn-remove {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      color: #667085;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover { color: #b42318; }
+
+    .empty-row td {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    footer {
+      padding: 8px 20px 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    #stu-card h2 {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    #stu-lock {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+
+    .stu-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stu-fields label,
+    .stu-question-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    #stu-card input[readonly],
+    #stu-card textarea[readonly] {
+      background: #f2f4f7;
+    }
+
+    #stu-question { min-height: 84px; }
+
+    #stu-err { min-height: 18px; margin-top: 8px; }
+
+    .stu-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    #stu-result { margin-top: 16px; }
+
+    .verdict {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid;
+    }
+
+    .verdict-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .verdict h3 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .verdict p { margin: 0; }
+
+    .verdict.eligible { background: #ecfdf3; border-color: #abefc6; color: #067647; }
+    .verdict.eligible .verdict-icon { background: #17b26a; }
+    .verdict.ineligible { background: #fef3f2; border-color: #fecdca; color: #b42318; }
+    .verdict.ineligible .verdict-icon { background: #f04438; }
+    .verdict.unknown { background: #fffaeb; border-color: #fedf89; color: #b54708; }
+    .verdict.unknown .verdict-icon { background: #f79009; }
+
+    .stu-section-title {
+      margin: 18px 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #344054;
+    }
+
+    .req-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .req-table th {
+      font-size: 12px;
+      color: #667085;
+      background: #f9fafb;
+      text-align: left;
+      font-weight: 600;
+      padding: 10px 12px;
+    }
+
+    .req-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eaecf0;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    .status-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-pill.pass { background: #ecfdf3; color: #067647; }
+    .status-pill.fail { background: #fef3f2; color: #b42318; }
+    .status-pill.amber { background: #fffaeb; color: #b54708; }
+
+    .evidence-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .evidence-id {
+      font-weight: 700;
+      color: #3b6cf6;
+      margin-right: 8px;
+    }
+
+    .api-flow {
+      display: grid;
+      grid-template-columns: 1.3fr auto 1fr auto 1.1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    .api-col-label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .api-code,
+    #api-out {
+      margin: 0;
+      background: #0b1b3f;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 14px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .api-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3b6cf6;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .api-agent {
+      background: #eef3ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .api-agent strong {
+      color: #3b6cf6;
+      font-size: 16px;
+    }
+
+    .api-agent span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .api-notes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .api-note {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .api-note strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .api-try { margin-top: 16px; }
+
+    .api-try-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .api-try-head h2 { margin-bottom: 4px; }
+
+    #api-raw {
+      margin-top: 14px;
+      min-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    #api-err { min-height: 18px; margin-top: 8px; }
+
+    .api-send-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: 8px 0 12px;
+    }
+
+    #api-out { min-height: 72px; }
+
+    @media (max-width: 859px) {
+      .grid { grid-template-columns: 1fr; }
+      .tabs { width: 100%; }
+      .tabs button { flex: 1; }
+      .stu-fields { grid-template-columns: 1fr; }
+      .api-flow { grid-template-columns: 1fr; }
+      .api-arrow { padding: 4px 0; }
+      .api-notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3.2 5 6.1v5.4c0 4.5 2.9 7.8 7 9.3 4.1-1.5 7-4.8 7-9.3V6.1L12 3.2Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m8.6 12.1 2.3 2.3 4.6-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">Context War</div>
+      </div>
+      <h1>Placement eligibility decisions, backed by proof.</h1>
+      <p class="sub">The university keeps its documents here. Students ask, and get a decision with the exact documents that prove it.</p>
+    </div>
+  </header>
+
+  <div class="wrap tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" class="active" role="tab" aria-selected="true" data-tab="university">University</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="student">Student</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="api">API</button>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="tab-university" role="tabpanel">
+      <div class="grid">
+        <div class="card uni-card">
+          <h2>Upload documents</h2>
+          <p>A .txt or .json file with many documents at once.</p>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button">
+            Drag a file here or <span class="browse">browse</span>
+          </div>
+          <input type="file" id="file-input" accept=".txt,.json" hidden>
+          <div class="file-name" id="file-name"></div>
+          <div class="file-dup" id="upload-dup"></div>
+          <button type="button" class="btn primary full" id="upload-btn">Upload</button>
+          <div class="err" id="upload-err"></div>
+        </div>
+        <div class="card uni-card">
+          <h2>Add a document</h2>
+          <p>Paste one document, or the whole content of a file. Separate documents with a blank line or start each with an ID like D7:.</p>
+          <textarea id="add-text" rows="4" placeholder="e.g. Controller of Examinations – Correction: replaces the earlier grade sheet for Riya Sen (21CS044). Corrected CGPA 6.8."></textarea>
+          <div class="err" id="add-err"></div>
+          <div class="add-actions">
+            <button type="button" class="btn primary" id="add-btn">Add document</button>
+          </div>
+          <div class="add-ok" id="add-ok"></div>
+          <div class="add-dup" id="add-dup"></div>
+        </div>
+      </div>
+
+      <div class="card docs-card">
+        <div class="docs-head">
+          <div>
+            <h2>Stored documents <span class="docs-count" id="docs-count">(0)</span></h2>
+            <p>The label is what the agent found by reading each document.</p>
+          </div>
+          <div class="docs-actions">
+            <select id="sample-select" aria-label="Sample packet">
+              <option value="0">Kavya · Orbilon Data Analyst</option>
+              <option value="1">Riya · Corvex Analyst</option>
+              <option value="2">Ishaan · Nexlify SDE</option>
+            </select>
+            <button type="button" class="btn" id="load-sample">Load sample</button>
+            <button type="button" class="btn" id="clear-all">Clear all</button>
+          </div>
+        </div>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Document</th>
+                <th>Agent's label</th>
+                <th>Added via</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="docs-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="tab-student" role="tabpanel" hidden>
+      <div class="card" id="stu-card">
+        <h2>Check your eligibility <span id="stu-lock"></span></h2>
+        <div class="stu-fields">
+          <div>
+            <label for="stu-name">Full name</label>
+            <input id="stu-name" type="text">
+          </div>
+          <div>
+            <label for="stu-roll">Roll number</label>
+            <input id="stu-roll" type="text">
+          </div>
+          <div>
+            <label for="stu-company">Company &amp; role</label>
+            <input id="stu-company" type="text">
+          </div>
+        </div>
+        <label class="stu-question-label" for="stu-question">Your question</label>
+        <textarea id="stu-question" rows="3" placeholder="e.g. Am I eligible for this role?"></textarea>
+        <div class="err" id="stu-err"></div>
+        <div class="stu-actions">
+          <button type="button" class="btn primary" id="stu-btn">Check eligibility</button>
+        </div>
+      </div>
+      <div class="card" id="stu-result" hidden></div>
+    </section>
+    <section id="tab-api" role="tabpanel" hidden>
+      <div class="card">
+        <h2>How the API works</h2>
+        <p>POST /api/context-war — this is what klymb's tests call. The Student page uses the same API.</p>
+        <div class="api-flow">
+          <div>
+            <div class="api-col-label">1. Request comes in</div>
+            <pre class="api-code">{ "case_id": "C-17",
+  "question": "Is Riya Sen (21CS044) eligible for Corvex Analyst?",
+  "documents": [
+    {"id": "D1", "text": "..."},
+    {"id": "D2", "text": "..."},
+    ... up to D30 ] }</pre>
+          </div>
+          <div class="api-arrow">→</div>
+          <div class="api-agent">
+            <strong>Agent</strong>
+            <span>Sorter labels each document → Policy reader → Record checkers → Skeptic → code checks</span>
+          </div>
+          <div class="api-arrow">→</div>
+          <div>
+            <div class="api-col-label">2. Answer goes back</div>
+            <pre class="api-code">{ "decision": "ineligible",
+  "evidence": ["D1", "D3"] }</pre>
+          </div>
+        </div>
+        <div class="api-notes">
+          <div class="api-note"><strong>Who sends</strong>Klymb's test program, with question + documents in one request.</div>
+          <div class="api-note"><strong>What's stored</strong>Nothing. The documents arrive with the request.</div>
+          <div class="api-note"><strong>What comes back</strong>eligible, ineligible or insufficient_info, plus 1–5 document IDs.</div>
+          <div class="api-note"><strong>Same agent</strong>The Student page uses this exact API.</div>
+        </div>
+      </div>
+
+      <div class="card api-try">
+        <div class="api-try-head">
+          <div>
+            <h2>Try it</h2>
+            <p>Paste a request in the format above and press Send. The reply appears below.</p>
+          </div>
+          <button type="button" class="btn" id="api-fill">Fill from stored documents</button>
+        </div>
+        <textarea id="api-raw" rows="12"></textarea>
+        <div class="err" id="api-err"></div>
+        <div class="api-send-row">
+          <button type="button" class="btn primary" id="api-send">Send request</button>
+        </div>
+        <pre id="api-out">Response will appear here.</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>All names and records are fictional · klymb.ai Vibe Code Hackathon</footer>
+
+  <script>
+    const SAMPLES = [
+      {
+        name: "Kavya Raghunathan",
+        roll: "22A0102",
+        company: "Orbilon Analytics – Data Analyst",
+        docs: [
+          { id: "D1", text: "Placement Office – Final eligibility criteria, Orbilon Analytics Data Analyst: Class 12 aggregate of at least 65% and attendance of at least 75%." },
+          { id: "D2", text: "Placement Office – Draft criteria (prepared 9 Aug, not approved), Orbilon Analytics Data Analyst: Class 12 aggregate of at least 75%." },
+          { id: "D3", text: "Board Results Cell – Kavya Raghunathan (22A0102): Class 12 aggregate 71.4%." },
+          { id: "D4", text: "Academic Section – Attendance record: Kavya Raghunathan (22A0102), 80%." },
+          { id: "D5", text: "Academic Section – Attendance record: Kavya Raghavan (22A0202), 61%." },
+          { id: "D6", text: "WhatsApp forward: \"Kavya's attendance is only 70%, I saw it on the board.\"" }
+        ]
+      },
+      {
+        name: "Riya Sen",
+        roll: "21CS044",
+        company: "Corvex – Analyst",
+        docs: [
+          { id: "D1", text: "Placement Office – Final eligibility criteria, Corvex Analyst: CGPA of at least 7.0." },
+          { id: "D2", text: "Registrar – Grade sheet: Riya Sen (21CS044), CGPA 7.3." },
+          { id: "D3", text: "Controller of Examinations – Correction: this replaces the grade sheet issued earlier for Riya Sen (21CS044). Corrected CGPA 6.8." },
+          { id: "D4", text: "Email from Riya Sen: \"My CGPA is 7.3, please consider me for Corvex.\"" }
+        ]
+      },
+      {
+        name: "Ishaan Verma",
+        roll: "22B0310",
+        company: "Nexlify – SDE",
+        docs: [
+          { id: "D1", text: "Placement Office – Final eligibility criteria, Nexlify SDE: CGPA of at least 7.5 and zero active backlogs." },
+          { id: "D2", text: "Registrar – Grade sheet: Ishaan Verma (22B0310), CGPA 8.1." },
+          { id: "D3", text: "Examination Cell – Backlog status: Ishaan Verma (22B0310), supplementary examination result pending." },
+          { id: "D4", text: "Friend's chat: \"Ishaan cleared everything, he has no backlogs.\"" }
+        ]
+      }
+    ];
+
+    function loadDocs() {
+      try {
+        const raw = localStorage.getItem("cw_docs");
+        if (raw == null) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDocs(list) {
+      try {
+        localStorage.setItem("cw_docs", JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function nextId() {
+      let highest = 0;
+      for (let i = 0; i < docs.length; i++) {
+        const id = docs[i] && docs[i].id != null ? String(docs[i].id) : "";
+        const match = id.match(/^D(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > highest) highest = n;
+        }
+      }
+      return "D" + (highest + 1);
+    }
+
+    let docs = loadDocs();
+
+    const tabButtons = document.querySelectorAll(".tabs button");
+    const tabSections = {
+      university: document.getElementById("tab-university"),
+      student: document.getElementById("tab-student"),
+      api: document.getElementById("tab-api")
+    };
+
+    function showTab(name) {
+      tabButtons.forEach(function (btn) {
+        const on = btn.getAttribute("data-tab") === name;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      Object.keys(tabSections).forEach(function (key) {
+        tabSections[key].hidden = key !== name;
+      });
+    }
+
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        showTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const fileNameEl = document.getElementById("file-name");
+    const uploadDupEl = document.getElementById("upload-dup");
+    const uploadBtn = document.getElementById("upload-btn");
+    const uploadErr = document.getElementById("upload-err");
+    const addText = document.getElementById("add-text");
+    const addErr = document.getElementById("add-err");
+    const addBtn = document.getElementById("add-btn");
+    const addOk = document.getElementById("add-ok");
+    const addDupEl = document.getElementById("add-dup");
+    const sampleSelect = document.getElementById("sample-select");
+    const loadSampleBtn = document.getElementById("load-sample");
+    const clearAllBtn = document.getElementById("clear-all");
+    const docsCount = document.getElementById("docs-count");
+    const docsBody = document.getElementById("docs-body");
+
+    let selectedFile = null;
+
+    function clearUploadDup() {
+      uploadDupEl.textContent = "";
+    }
+
+    function setUploadStatus(msg, kind) {
+      fileNameEl.textContent = msg || "";
+      fileNameEl.classList.toggle("ok", kind === "ok");
+      fileNameEl.classList.toggle("ready", kind === "ready");
+      fileNameEl.classList.toggle("warn", kind === "warn");
+      fileNameEl.classList.toggle("err", kind === "err");
+      uploadErr.textContent = "";
+      clearUploadDup();
+    }
+
+    function setUploadError(msg) {
+      if (msg) {
+        setUploadStatus(msg, "err");
+        showToast(msg, "error");
+      } else {
+        uploadErr.textContent = "";
+      }
+    }
+
+    function selectFile(file) {
+      selectedFile = file || null;
+      setUploadError("");
+      if (file) setUploadStatus("Selected: " + file.name + " — ready to upload", "ready");
+      else setUploadStatus("");
+    }
+
+    function clearAddMessages() {
+      addErr.textContent = "";
+      addOk.textContent = "";
+      addOk.classList.remove("warn", "err");
+      addDupEl.textContent = "";
+    }
+
+    function setAddMessage(msg, kind) {
+      clearAddMessages();
+      addOk.textContent = msg || "";
+      addOk.classList.toggle("warn", kind === "warn");
+      addOk.classList.toggle("err", kind === "err");
+      if (msg && kind === "err") showToast(msg, "error");
+      else if (msg && kind === "warn") showToast(msg, "warning");
+      else if (msg) showToast(msg, "success");
+    }
+
+    function duplicateMessage(ids) {
+      return "Duplicate: already stored as " + ids.join(", ");
+    }
+
+    function findStoredIdByText(text) {
+      const want = normText(text);
+      for (let i = 0; i < docs.length; i++) {
+        if (docs[i] && normText(docs[i].text) === want) return docs[i].id;
+      }
+      return null;
+    }
+
+    let toastEl = null;
+    let toastTimer = null;
+
+    function showToast(message, kind) {
+      if (!toastEl) {
+        toastEl = document.createElement("div");
+        toastEl.className = "toast";
+        document.body.appendChild(toastEl);
+      }
+      toastEl.className = "toast " + (kind || "success") + " show";
+      toastEl.textContent = message;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove("show");
+      }, 3000);
+    }
+
+    function normText(t) {
+      return String(t == null ? "" : t)
+        .toLowerCase()
+        .replace(/[–—]/g, "-")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/[.,;:!?]+$/, "");
+    }
+
+    function textInUse(text) {
+      const want = normText(text);
+      for (let i = 0; i < docs.length; i++) {
+        if (docs[i] && normText(docs[i].text) === want) return true;
+      }
+      return false;
+    }
+
+    function idInUse(id) {
+      const want = String(id);
+      for (let i = 0; i < docs.length; i++) {
+        if (docs[i] && String(docs[i].id) === want) return true;
+      }
+      return false;
+    }
+
+    function resolveId(given) {
+      if (given != null && String(given).trim() !== "" && !idInUse(given)) {
+        return String(given).trim();
+      }
+      return nextId();
+    }
+
+    function fillStudentFromSample(sample) {
+      const nameEl = document.getElementById("stu-name");
+      const rollEl = document.getElementById("stu-roll");
+      const companyEl = document.getElementById("stu-company");
+      if (nameEl) nameEl.value = sample.name;
+      if (rollEl) rollEl.value = sample.roll;
+      if (companyEl) companyEl.value = sample.company;
+    }
+
+    function applySample(index) {
+      const sample = SAMPLES[index];
+      if (!sample) return;
+      docs = sample.docs.map(function (d) {
+        return { id: d.id, text: d.text, label: "", via: "Sample" };
+      });
+      saveDocs(docs);
+      fillStudentFromSample(sample);
+      renderDocs();
+    }
+
+    function renderDocs() {
+      docsCount.textContent = "(" + docs.length + ")";
+      while (docsBody.firstChild) docsBody.removeChild(docsBody.firstChild);
+
+      if (!docs.length) {
+        const tr = document.createElement("tr");
+        tr.className = "empty-row";
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.textContent = "No documents yet. Upload a file, add one, or load a sample.";
+        tr.appendChild(td);
+        docsBody.appendChild(tr);
+        return;
+      }
+
+      docs.forEach(function (doc, index) {
+        const tr = document.createElement("tr");
+
+        const idTd = document.createElement("td");
+        idTd.className = "id";
+        idTd.textContent = doc.id != null ? String(doc.id) : "";
+        tr.appendChild(idTd);
+
+        const textTd = document.createElement("td");
+        textTd.className = "doc-text";
+        textTd.textContent = doc.text != null ? String(doc.text) : "";
+        tr.appendChild(textTd);
+
+        const labelTd = document.createElement("td");
+        if (doc.label) {
+          const pill = document.createElement("span");
+          pill.className = "label-pill";
+          pill.textContent = String(doc.label);
+          labelTd.appendChild(pill);
+        } else {
+          const empty = document.createElement("span");
+          empty.className = "label-empty";
+          empty.textContent = "Not read yet";
+          labelTd.appendChild(empty);
+        }
+        tr.appendChild(labelTd);
+
+        const viaTd = document.createElement("td");
+        viaTd.textContent = doc.via != null ? String(doc.via) : "";
+        tr.appendChild(viaTd);
+
+        const removeTd = document.createElement("td");
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn-remove";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", function () {
+          docs.splice(index, 1);
+          saveDocs(docs);
+          renderDocs();
+        });
+        removeTd.appendChild(removeBtn);
+        tr.appendChild(removeTd);
+
+        docsBody.appendChild(tr);
+      });
+    }
+
+    function parseJsonDocuments(raw) {
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+      let list = null;
+      if (Array.isArray(data)) list = data;
+      else if (data && Array.isArray(data.documents)) list = data.documents;
+      if (!list) return [];
+      const items = [];
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item || typeof item !== "object") continue;
+        const text = item.text != null ? String(item.text).trim() : "";
+        if (!text) continue;
+        items.push({ id: item.id, text: text });
+      }
+      return items;
+    }
+
+    function parsePlainDocuments(raw) {
+      const text = String(raw).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const lines = text.split("\n");
+      const idStart = /^\s*D\d+\s*[:\-–]\s*/i;
+      const idExtract = /^\s*(D\d+)\s*[:\-–]\s*(.*)$/i;
+      const items = [];
+      const hasIdLine = lines.some(function (line) { return idStart.test(line); });
+
+      if (hasIdLine) {
+        let current = null;
+        let preamble = [];
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (idStart.test(line)) {
+            if (current) items.push(current);
+            else if (preamble.length) items.push({ id: null, text: preamble.join(" ") });
+            preamble = [];
+            const match = line.match(idExtract);
+            current = { id: match[1], text: match[2] };
+          } else if (current) {
+            const piece = line.trim();
+            current.text += (current.text && piece ? " " : "") + piece;
+          } else if (line.trim()) {
+            preamble.push(line.trim());
+          }
+        }
+        if (current) items.push(current);
+        else if (preamble.length) items.push({ id: null, text: preamble.join(" ") });
+      } else {
+        let block = [];
+        function flushBlock() {
+          if (!block.length) return;
+          items.push({ id: null, text: block.join(" ") });
+          block = [];
+        }
+        for (let i = 0; i < lines.length; i++) {
+          if (!lines[i].trim()) flushBlock();
+          else block.push(lines[i].trim());
+        }
+        flushBlock();
+      }
+
+      return items.map(function (item) {
+        return { id: item.id, text: String(item.text || "").trim() };
+      }).filter(function (item) {
+        return item.text;
+      });
+    }
+
+    function importText(rawText, sourceName) {
+      const raw = rawText == null ? "" : String(rawText);
+      const jsonItems = parseJsonDocuments(raw);
+      const items = jsonItems !== null ? jsonItems : parsePlainDocuments(raw);
+      if (!items.length) return { error: "No documents found." };
+
+      const via = sourceName === "pasted text" ? "Added" : "Upload";
+      let added = 0;
+      const matchedIds = [];
+      for (let i = 0; i < items.length; i++) {
+        const storedId = findStoredIdByText(items[i].text);
+        if (storedId != null) {
+          matchedIds.push(String(storedId));
+          continue;
+        }
+        const id = resolveId(items[i].id);
+        docs.push({ id: id, text: items[i].text, label: "", via: via });
+        added += 1;
+      }
+      if (added > 0) {
+        saveDocs(docs);
+        renderDocs();
+      }
+      return { added: added, matchedIds: matchedIds, sourceName: sourceName };
+    }
+
+    function showImportOutcome(target, result) {
+      const isAdd = target === "add";
+      if (result.error) {
+        if (isAdd) setAddMessage(result.error, "err");
+        else setUploadError(result.error);
+        return;
+      }
+      if (result.added === 0) {
+        const msg = duplicateMessage(result.matchedIds);
+        if (isAdd) setAddMessage(msg, "warn");
+        else {
+          setUploadStatus(msg, "warn");
+          showToast(msg, "warning");
+        }
+        return;
+      }
+      const msg = "Added " + result.added + " document" + (result.added === 1 ? "" : "s") + " from " + result.sourceName;
+      if (isAdd) {
+        setAddMessage(msg, "ok");
+        if (result.matchedIds.length) addDupEl.textContent = duplicateMessage(result.matchedIds);
+      } else {
+        setUploadStatus(msg, "ok");
+        showToast(msg, "success");
+        if (result.matchedIds.length) uploadDupEl.textContent = duplicateMessage(result.matchedIds);
+      }
+    }
+
+    function importFile(file) {
+      if (!file) {
+        setUploadError("Nothing to add. Paste text or choose a file first.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        const raw = reader.result != null ? String(reader.result) : "";
+        const result = importText(raw, file.name);
+        showImportOutcome("upload", result);
+        if (!result.error) {
+          selectedFile = null;
+          fileInput.value = "";
+        }
+      };
+      reader.onerror = function () {
+        setUploadError("Couldn't read this file.");
+      };
+      reader.readAsText(file);
+    }
+
+    dropzone.addEventListener("click", function () {
+      fileInput.click();
+    });
+
+    dropzone.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    dropzone.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      dropzone.classList.add("over");
+    });
+
+    dropzone.addEventListener("dragleave", function () {
+      dropzone.classList.remove("over");
+    });
+
+    dropzone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      dropzone.classList.remove("over");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) selectFile(file);
+    });
+
+    fileInput.addEventListener("change", function () {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) selectFile(file);
+    });
+
+    uploadBtn.addEventListener("click", function () {
+      importFile(selectedFile);
+    });
+
+    addText.addEventListener("input", function () {
+      clearAddMessages();
+    });
+
+    addBtn.addEventListener("click", function () {
+      if (!addText.value.trim()) {
+        setAddMessage("Nothing to add. Paste text or choose a file first.", "err");
+        return;
+      }
+      const result = importText(addText.value, "pasted text");
+      showImportOutcome("add", result);
+      if (!result.error && result.added > 0) addText.value = "";
+    });
+
+    loadSampleBtn.addEventListener("click", function () {
+      applySample(parseInt(sampleSelect.value, 10) || 0);
+    });
+
+    clearAllBtn.addEventListener("click", function () {
+      docs = [];
+      saveDocs(docs);
+      renderDocs();
+    });
+
+    const stuName = document.getElementById("stu-name");
+    const stuRoll = document.getElementById("stu-roll");
+    const stuCompany = document.getElementById("stu-company");
+    const stuQuestion = document.getElementById("stu-question");
+    const stuErr = document.getElementById("stu-err");
+    const stuBtn = document.getElementById("stu-btn");
+    const stuLock = document.getElementById("stu-lock");
+    const stuResult = document.getElementById("stu-result");
+    const stuFields = [stuName, stuRoll, stuCompany, stuQuestion];
+    let stuMode = "check";
+
+    function setStuError(msg) {
+      stuErr.textContent = msg || "";
+    }
+
+    function setStuLocked(locked) {
+      stuFields.forEach(function (el) {
+        el.readOnly = locked;
+      });
+      stuLock.textContent = locked ? "🔒 locked" : "";
+    }
+
+    function setStuCheckButton() {
+      stuMode = "check";
+      stuBtn.disabled = false;
+      stuBtn.className = "btn primary";
+      stuBtn.textContent = "Check eligibility";
+    }
+
+    function setStuResetButton() {
+      stuMode = "reset";
+      stuBtn.disabled = false;
+      stuBtn.className = "btn";
+      stuBtn.textContent = "Ask another question";
+    }
+
+    function clearStuResult() {
+      while (stuResult.firstChild) stuResult.removeChild(stuResult.firstChild);
+      stuResult.hidden = true;
+    }
+
+    function findDocById(id) {
+      const want = String(id);
+      for (let i = 0; i < docs.length; i++) {
+        if (docs[i] && String(docs[i].id) === want) return docs[i];
+      }
+      return null;
+    }
+
+    function statusPill(status) {
+      const pill = document.createElement("span");
+      pill.className = "status-pill";
+      if (status === "pass") {
+        pill.classList.add("pass");
+        pill.textContent = "Met";
+      } else if (status === "fail") {
+        pill.classList.add("fail");
+        pill.textContent = "Not met";
+      } else if (status === "missing") {
+        pill.classList.add("amber");
+        pill.textContent = "Missing";
+      } else if (status === "conflict") {
+        pill.classList.add("amber");
+        pill.textContent = "Unclear";
+      } else {
+        pill.textContent = "—";
+      }
+      return pill;
+    }
+
+    function applyResponseLabels(response) {
+      if (!(response.steps && Array.isArray(response.steps.labels))) return;
+      let changed = false;
+      response.steps.labels.forEach(function (item) {
+        if (!item || item.id == null) return;
+        const doc = findDocById(item.id);
+        if (doc) {
+          doc.label = item.label != null ? String(item.label) : "";
+          changed = true;
+        }
+      });
+      if (changed) {
+        saveDocs(docs);
+        renderDocs();
+      }
+    }
+
+    function renderStudentResult(response) {
+      while (stuResult.firstChild) stuResult.removeChild(stuResult.firstChild);
+
+      const decision = response && response.decision;
+      const company = stuCompany.value.trim();
+      const verdict = document.createElement("div");
+      const icon = document.createElement("div");
+      icon.className = "verdict-icon";
+      const copy = document.createElement("div");
+      const title = document.createElement("h3");
+      const line = document.createElement("p");
+
+      if (decision === "eligible") {
+        verdict.className = "verdict eligible";
+        icon.textContent = "✓";
+        title.textContent = "You are eligible";
+        line.textContent = company + " — you meet every requirement.";
+      } else if (decision === "ineligible") {
+        verdict.className = "verdict ineligible";
+        icon.textContent = "✕";
+        title.textContent = "You are not eligible";
+        line.textContent = company + " — at least one requirement is not met.";
+      } else {
+        verdict.className = "verdict unknown";
+        icon.textContent = "?";
+        title.textContent = "We can't decide yet";
+        line.textContent = "Some information is missing or unclear in the official documents.";
+      }
+      copy.appendChild(title);
+      copy.appendChild(line);
+      verdict.appendChild(icon);
+      verdict.appendChild(copy);
+      stuResult.appendChild(verdict);
+
+      const requirements = response && response.steps && Array.isArray(response.steps.requirements)
+        ? response.steps.requirements
+        : [];
+      if (requirements.length) {
+        const reqTitle = document.createElement("div");
+        reqTitle.className = "stu-section-title";
+        reqTitle.textContent = "REQUIREMENTS";
+        stuResult.appendChild(reqTitle);
+
+        const table = document.createElement("table");
+        table.className = "req-table";
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        ["Requirement", "Your record", "Status"].forEach(function (label) {
+          const th = document.createElement("th");
+          th.textContent = label;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        requirements.forEach(function (item) {
+          const tr = document.createElement("tr");
+          const reqTd = document.createElement("td");
+          reqTd.textContent = item && item.requirement != null ? String(item.requirement) : "";
+          const valTd = document.createElement("td");
+          valTd.textContent = item && item.value != null && String(item.value) !== "" ? String(item.value) : "—";
+          const stTd = document.createElement("td");
+          stTd.appendChild(statusPill(item && item.status));
+          tr.appendChild(reqTd);
+          tr.appendChild(valTd);
+          tr.appendChild(stTd);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        stuResult.appendChild(table);
+      }
+
+      const evTitle = document.createElement("div");
+      evTitle.className = "stu-section-title";
+      evTitle.textContent = "BASED ON THESE OFFICIAL DOCUMENTS";
+      stuResult.appendChild(evTitle);
+
+      const evidence = response && Array.isArray(response.evidence) ? response.evidence : [];
+      evidence.forEach(function (id) {
+        const row = document.createElement("div");
+        row.className = "evidence-row";
+        const idEl = document.createElement("span");
+        idEl.className = "evidence-id";
+        idEl.textContent = String(id);
+        const textEl = document.createElement("span");
+        const doc = findDocById(id);
+        textEl.textContent = doc && doc.text != null ? String(doc.text) : "(document not found)";
+        row.appendChild(idEl);
+        row.appendChild(textEl);
+        stuResult.appendChild(row);
+      });
+
+      applyResponseLabels(response);
+    }
+
+    function resetStudentForm() {
+      stuFields.forEach(function (el) {
+        el.value = "";
+      });
+      setStuLocked(false);
+      setStuError("");
+      clearStuResult();
+      setStuCheckButton();
+    }
+
+    function checkEligibility() {
+      const name = stuName.value.trim();
+      const roll = stuRoll.value.trim();
+      const company = stuCompany.value.trim();
+      if (!name || !roll || !company) {
+        setStuError("Fill in your name, roll number, and company & role.");
+        return;
+      }
+      if (!docs.length) {
+        setStuError("Your university hasn't added any documents yet.");
+        return;
+      }
+
+      setStuError("");
+      setStuLocked(true);
+      const asked = stuQuestion.value.trim() || "Am I eligible?";
+      const question = asked + " Student: " + name + ", roll number " + roll + ". Company and role: " + company + ".";
+
+      stuBtn.disabled = true;
+      stuBtn.textContent = "Checking…";
+
+      fetch("/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          show_steps: true,
+          case_id: "web-" + Date.now(),
+          question: question,
+          documents: docs.map(function (d) {
+            return { id: d.id, text: d.text };
+          })
+        })
+      }).then(function (res) {
+        if (!res.ok) {
+          throw new Error(res.statusText || String(res.status));
+        }
+        return res.json();
+      }).then(function (data) {
+        renderStudentResult(data || {});
+        stuResult.hidden = false;
+        setStuResetButton();
+      }).catch(function (err) {
+        const message = err && err.message ? err.message : "unknown error";
+        setStuError("Couldn't reach the checker: " + message);
+        setStuLocked(false);
+        setStuCheckButton();
+      });
+    }
+
+    stuFields.forEach(function (el) {
+      el.addEventListener("input", function () {
+        setStuError("");
+      });
+    });
+
+    stuBtn.addEventListener("click", function () {
+      if (stuMode === "reset") resetStudentForm();
+      else checkEligibility();
+    });
+
+    const apiRaw = document.getElementById("api-raw");
+    const apiErr = document.getElementById("api-err");
+    const apiSend = document.getElementById("api-send");
+    const apiOut = document.getElementById("api-out");
+    const apiFill = document.getElementById("api-fill");
+
+    function fillApiFromDocs() {
+      const nameEl = document.getElementById("stu-name");
+      const rollEl = document.getElementById("stu-roll");
+      const companyEl = document.getElementById("stu-company");
+      const name = nameEl && nameEl.value.trim() ? nameEl.value.trim() : "the student";
+      const roll = rollEl && rollEl.value.trim() ? rollEl.value.trim() : "";
+      const company = companyEl && companyEl.value.trim() ? companyEl.value.trim() : "this role";
+      const payload = {
+        case_id: "try-1",
+        question: "Is " + name + " (" + roll + ") eligible for " + company + "?",
+        documents: docs.map(function (d) {
+          return { id: d.id, text: d.text };
+        })
+      };
+      apiRaw.value = JSON.stringify(payload, null, 2);
+    }
+
+    apiFill.addEventListener("click", fillApiFromDocs);
+
+    apiRaw.addEventListener("input", function () {
+      apiErr.textContent = "";
+    });
+
+    apiSend.addEventListener("click", function () {
+      let body;
+      try {
+        body = JSON.parse(apiRaw.value);
+      } catch (e) {
+        apiErr.textContent = "Enter valid JSON with a question and a documents list.";
+        return;
+      }
+      if (!body || typeof body.question !== "string" || !Array.isArray(body.documents)) {
+        apiErr.textContent = "Enter valid JSON with a question and a documents list.";
+        return;
+      }
+      apiErr.textContent = "";
+      apiSend.disabled = true;
+      apiSend.textContent = "Sending…";
+      fetch("/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        return res.text().then(function (text) {
+          if (!res.ok) throw new Error(res.statusText || String(res.status));
+          try {
+            return JSON.parse(text);
+          } catch (e) {
+            throw new Error("Invalid JSON response");
+          }
+        });
+      }).then(function (data) {
+        apiOut.textContent = JSON.stringify(data, null, 2);
+      }).catch(function (err) {
+        const message = err && err.message ? err.message : "unknown error";
+        apiOut.textContent = "Error: " + message;
+      }).then(function () {
+        apiSend.disabled = false;
+        apiSend.textContent = "Send request";
+      });
+    });
+
+    docs = loadDocs();
+    if (!docs.length) applySample(0);
+    else renderDocs();
+    fillApiFromDocs();
+  </script>
+</body>
+</html>
