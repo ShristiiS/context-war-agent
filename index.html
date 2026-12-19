@@ -31,6 +31,8 @@
 
     * { box-sizing: border-box; }
 
+    [hidden] { display: none !important; }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -57,6 +59,29 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 18px;
+    }
+
+    .session {
+      margin-left: auto;
+      color: #c7d2fe;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .session[hidden] { display: none; }
+
+    .session button {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: #c7d2fe;
+      font: inherit;
+      font-size: 13px;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     .logo {
@@ -632,6 +657,78 @@
 
     #api-out { min-height: 72px; }
 
+    .landing {
+      padding: 28px 20px 48px;
+    }
+
+    .landing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .role-card {
+      padding: 28px 24px;
+    }
+
+    .role-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .role-icon svg { width: 22px; height: 22px; display: block; }
+
+    .role-card h2 { margin: 0 0 8px; }
+
+    .role-card p { margin: 0 0 18px; }
+
+    .signin-wrap {
+      padding: 36px 20px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .signin-wrap[hidden] { display: none; }
+
+    .signin-card {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .signin-card h2 { text-align: center; }
+
+    .signin-card p { text-align: center; margin-bottom: 16px; }
+
+    .signin-card label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+
+    .signin-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .signin-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .signin-card .err { min-height: 18px; margin-top: 8px; }
+
     @media (max-width: 859px) {
       .grid { grid-template-columns: 1fr; }
       .tabs { width: 100%; }
@@ -640,6 +737,7 @@
       .api-flow { grid-template-columns: 1fr; }
       .api-arrow { padding: 4px 0; }
       .api-notes { grid-template-columns: 1fr; }
+      .landing-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -654,13 +752,70 @@
           </svg>
         </div>
         <div class="brand-name">Context War</div>
+        <div class="session" id="session-bar" hidden>
+          <span id="session-who"></span>
+          <span>·</span>
+          <button type="button" id="sign-out">Sign out</button>
+        </div>
       </div>
       <h1>Placement eligibility decisions, backed by proof.</h1>
       <p class="sub">The university keeps its documents here. Students ask, and get a decision with the exact documents that prove it.</p>
     </div>
   </header>
 
-  <div class="wrap tabs-wrap">
+  <div class="wrap landing" id="landing">
+    <div class="landing-grid">
+      <div class="card role-card">
+        <div class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V9l8-5 8 5v11" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="#fff" stroke-width="1.8"/></svg>
+        </div>
+        <h2>University</h2>
+        <p>Upload and manage the placement office's documents.</p>
+        <button type="button" class="btn primary" id="go-university">Continue as University →</button>
+      </div>
+      <div class="card role-card">
+        <div class="role-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#fff" stroke-width="1.8"/><path d="M5 19c1.4-3 4-4.5 7-4.5S17.6 16 19 19" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h2>Student</h2>
+        <p>Ask if you're eligible for a company and role.</p>
+        <button type="button" class="btn primary" id="go-student">Continue as Student →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap signin-wrap" id="signin-university" hidden>
+    <div class="card signin-card">
+      <h2>University sign-in</h2>
+      <p>Enter the university passcode.</p>
+      <label for="uni-pass">Passcode</label>
+      <input id="uni-pass" type="password" autocomplete="off">
+      <div class="err" id="uni-err"></div>
+      <div class="signin-actions">
+        <button type="button" class="btn" id="uni-back">← Back</button>
+        <button type="button" class="btn primary" id="uni-signin">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap signin-wrap" id="signin-student" hidden>
+    <div class="card signin-card">
+      <h2>Student sign-in</h2>
+      <p>Sign in to check your eligibility.</p>
+      <label for="stu-user">Username</label>
+      <input id="stu-user" type="text" autocomplete="username">
+      <label for="stu-pass">Password</label>
+      <input id="stu-pass" type="password" autocomplete="current-password">
+      <p class="signin-note">Demo: any username and password work.</p>
+      <div class="err" id="stu-signin-err"></div>
+      <div class="signin-actions">
+        <button type="button" class="btn" id="stu-back">← Back</button>
+        <button type="button" class="btn primary" id="stu-signin">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap tabs-wrap" id="tabs-wrap" hidden>
     <div class="tabs" role="tablist" aria-label="Sections">
       <button type="button" class="active" role="tab" aria-selected="true" data-tab="university">University</button>
       <button type="button" role="tab" aria-selected="false" data-tab="student">Student</button>
@@ -668,7 +823,7 @@
     </div>
   </div>
 
-  <main class="wrap">
+  <main class="wrap" id="app-main" hidden>
     <section id="tab-university" role="tabpanel">
       <div class="grid">
         <div class="card uni-card">
@@ -842,7 +997,48 @@
       api: document.getElementById("tab-api")
     };
 
+    const landingEl = document.getElementById("landing");
+    const signinUniversity = document.getElementById("signin-university");
+    const signinStudent = document.getElementById("signin-student");
+    const tabsWrap = document.getElementById("tabs-wrap");
+    const appMain = document.getElementById("app-main");
+    const sessionBar = document.getElementById("session-bar");
+    const sessionWho = document.getElementById("session-who");
+    const signOutBtn = document.getElementById("sign-out");
+    const uniPass = document.getElementById("uni-pass");
+    const uniErr = document.getElementById("uni-err");
+    const stuUser = document.getElementById("stu-user");
+    const stuPass = document.getElementById("stu-pass");
+    const stuSigninErr = document.getElementById("stu-signin-err");
+    let currentRole = null;
+
+    function readSession() {
+      try {
+        return {
+          role: sessionStorage.getItem("cw_role"),
+          user: sessionStorage.getItem("cw_user") || ""
+        };
+      } catch (e) {
+        return { role: null, user: "" };
+      }
+    }
+
+    function writeSession(role, user) {
+      try {
+        if (role) {
+          sessionStorage.setItem("cw_role", role);
+          if (user) sessionStorage.setItem("cw_user", user);
+          else sessionStorage.removeItem("cw_user");
+        } else {
+          sessionStorage.removeItem("cw_role");
+          sessionStorage.removeItem("cw_user");
+        }
+      } catch (e) {}
+    }
+
     function showTab(name) {
+      if (currentRole === "university" && name === "student") name = "university";
+      if (currentRole === "student" && name !== "student") name = "student";
       tabButtons.forEach(function (btn) {
         const on = btn.getAttribute("data-tab") === name;
         btn.classList.toggle("active", on);
@@ -853,10 +1049,129 @@
       });
     }
 
+    function setTabVisibility(role) {
+      tabButtons.forEach(function (btn) {
+        const tab = btn.getAttribute("data-tab");
+        if (role === "university") btn.hidden = !(tab === "university" || tab === "api");
+        else if (role === "student") btn.hidden = tab !== "student";
+        else btn.hidden = true;
+      });
+    }
+
+    function showLanding() {
+      currentRole = null;
+      landingEl.hidden = false;
+      signinUniversity.hidden = true;
+      signinStudent.hidden = true;
+      tabsWrap.hidden = true;
+      appMain.hidden = true;
+      sessionBar.hidden = true;
+      sessionWho.textContent = "";
+    }
+
+    function showSignin(which) {
+      landingEl.hidden = true;
+      signinUniversity.hidden = which !== "university";
+      signinStudent.hidden = which !== "student";
+      tabsWrap.hidden = true;
+      appMain.hidden = true;
+      sessionBar.hidden = true;
+      if (which === "university") {
+        uniPass.value = "";
+        uniErr.textContent = "";
+        uniPass.focus();
+      } else {
+        stuUser.value = "";
+        stuPass.value = "";
+        stuSigninErr.textContent = "";
+        stuUser.focus();
+      }
+    }
+
+    function enterRole(role, user) {
+      currentRole = role;
+      writeSession(role, user || "");
+      landingEl.hidden = true;
+      signinUniversity.hidden = true;
+      signinStudent.hidden = true;
+      tabsWrap.hidden = false;
+      appMain.hidden = false;
+      sessionBar.hidden = false;
+      sessionWho.textContent = role === "university" ? "University" : (user || "");
+      setTabVisibility(role);
+      showTab(role === "student" ? "student" : "university");
+    }
+
+    function signOut() {
+      writeSession(null, "");
+      showLanding();
+    }
+
     tabButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
         showTab(btn.getAttribute("data-tab"));
       });
+    });
+
+    document.getElementById("go-university").addEventListener("click", function () {
+      showSignin("university");
+    });
+
+    document.getElementById("go-student").addEventListener("click", function () {
+      showSignin("student");
+    });
+
+    document.getElementById("uni-back").addEventListener("click", showLanding);
+    document.getElementById("stu-back").addEventListener("click", showLanding);
+    signOutBtn.addEventListener("click", signOut);
+
+    uniPass.addEventListener("input", function () {
+      uniErr.textContent = "";
+    });
+
+    function submitUniversity() {
+      if (uniPass.value !== "university") {
+        uniErr.textContent = "Wrong passcode.";
+        return;
+      }
+      enterRole("university", "");
+    }
+
+    document.getElementById("uni-signin").addEventListener("click", submitUniversity);
+    uniPass.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitUniversity();
+      }
+    });
+
+    stuUser.addEventListener("input", function () {
+      stuSigninErr.textContent = "";
+    });
+    stuPass.addEventListener("input", function () {
+      stuSigninErr.textContent = "";
+    });
+
+    function submitStudent() {
+      if (!stuUser.value.trim() || !stuPass.value) {
+        stuSigninErr.textContent = "Enter your username and password.";
+        return;
+      }
+      enterRole("student", stuUser.value.trim());
+    }
+
+    document.getElementById("stu-signin").addEventListener("click", submitStudent);
+    stuUser.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitStudent();
+      }
+    });
+    stuPass.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitStudent();
+      }
     });
 
     const dropzone = document.getElementById("dropzone");
@@ -1572,6 +1887,11 @@
     docs = loadDocs();
     renderDocs();
     fillApiFromDocs();
+
+    const saved = readSession();
+    if (saved.role === "university") enterRole("university", "");
+    else if (saved.role === "student" && saved.user) enterRole("student", saved.user);
+    else showLanding();
   </script>
 </body>
 </html>
