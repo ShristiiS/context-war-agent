@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/context-war.py": {
+      "maxDuration": 60,
+      "includeFiles": "{agent/**,prompts/**}"
+    }
+  }
+}

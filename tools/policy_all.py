@@ -11,26 +11,20 @@ Checks per case: JSON parsed, every cited id exists, every quote appears in a so
 rule/helper documents from the expected evidence are on the rule sheet, and status is not
 no_policy / draft_only / old_policy_only when the expected decision is eligible or ineligible.
 """
-import glob, json, os, re, sys, time, urllib.request, urllib.error
+import glob, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-env_path = os.path.join(ROOT, ".env")
-if os.path.exists(env_path):
-    for line in open(env_path, encoding="utf-8"):
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"'))
-KEY, MODEL = os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("ANTHROPIC_MODEL")
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from agent.pipeline import KEY, MODEL, as_list, collapse, policy_call
+
 if not KEY or not MODEL:
     sys.exit("Set ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env first.")
 
-PROMPT = open(os.path.join(ROOT, "prompts", "policy_agent.txt"), encoding="utf-8").read()
 OUT_DIR = os.path.join(ROOT, "results")
 os.makedirs(OUT_DIR, exist_ok=True)
 WORKERS = 6
-RETRY_STATUS = (429, 500, 502, 503, 529)
 ROLL_RE = re.compile(r"\b\d{2}[A-Z]{1,3}\d{3,4}\b")
 NAME_RE = re.compile(r"\b(?:Is|Does)\s+(.+?)\s+(?:eligible|qualify)\b", re.I)
 
@@ -119,79 +113,6 @@ else:
     todo = CASES
 if not todo:
     sys.exit("No cases selected.")
-
-
-def collapse(text):
-    return re.sub(r"\s+", " ", str(text or "")).strip()
-
-
-def parse_model_json(raw):
-    text = str(raw or "").strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.I)
-        text = re.sub(r"\s*```$", "", text)
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        raise ValueError("no JSON object in model text")
-    return json.loads(text[start:end + 1])
-
-
-def extract_text(data):
-    parts = []
-    for item in data.get("content") or []:
-        if isinstance(item, dict) and item.get("type") == "text":
-            parts.append(item.get("text") or "")
-    return "".join(parts)
-
-
-def call(inp):
-    body = {
-        "model": MODEL,
-        "max_tokens": 4000,
-        "system": PROMPT,
-        "messages": [{
-            "role": "user",
-            "content": json.dumps({"question": inp["question"], "documents": inp["documents"]}, ensure_ascii=False)
-        }]
-    }
-    usage = {}
-    last_error = "unknown error"
-    for attempt in range(4):
-        req = urllib.request.Request(
-            "https://api.anthropic.com/v1/messages",
-            data=json.dumps(body).encode(),
-            headers={
-                "x-api-key": KEY,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                data = json.load(r)
-            usage = data.get("usage") or {}
-            return parse_model_json(extract_text(data)), usage
-        except urllib.error.HTTPError as e:
-            last_error = "HTTP %s: %s" % (e.code, e.read().decode()[:300])
-            if e.code in RETRY_STATUS and attempt < 3:
-                time.sleep(5 * (attempt + 1))
-                continue
-            return {"_error": last_error}, usage
-        except Exception as e:
-            last_error = str(e)
-            if attempt < 3:
-                time.sleep(5 * (attempt + 1))
-                continue
-            return {"_error": last_error}, usage
-    return {"_error": last_error}, usage
-
-
-def as_list(value):
-    if isinstance(value, list):
-        return value
-    if value in (None, ""):
-        return []
-    return [value]
 
 
 def collect_ids(out):
@@ -335,7 +256,7 @@ def sheet_summary(out):
 
 
 def run(case):
-    out, usage = call(case["input"])
+    out, usage, raw, stats = policy_call(case["input"])
     problems = check(case, out)
     return case["test_id"], {"problems": problems, "usage": usage, "output": out}
 
