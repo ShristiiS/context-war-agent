@@ -51,14 +51,14 @@
     header {
       background: var(--navy);
       color: #fff;
-      padding: 28px 0 64px;
+      padding: 14px 0 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
 
     .session {
@@ -107,8 +107,8 @@
     }
 
     header h1 {
-      margin: 0 0 10px;
-      font-size: clamp(28px, 4vw, 32px);
+      margin: 0 0 4px;
+      font-size: 20px;
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.02em;
@@ -116,13 +116,13 @@
 
     header .sub {
       margin: 0;
-      color: var(--sub);
+      color: #a8b4cf;
       max-width: 720px;
-      font-size: 15px;
+      font-size: 13px;
     }
 
     .tabs-wrap {
-      margin-top: -36px;
+      margin-top: 12px;
       position: relative;
       z-index: 2;
     }
@@ -413,9 +413,37 @@
       font-size: 14px;
     }
 
+    #stu-card,
+    #stu-result {
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid #e6eaf2;
+      box-shadow: 0 8px 24px rgba(11, 27, 63, .06);
+    }
+
+    .stu-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
     #stu-card h2 {
-      text-align: center;
-      margin-bottom: 16px;
+      text-align: left;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .stu-badge {
+      flex-shrink: 0;
+      background: #e6f6f2;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 4px 10px;
     }
 
     #stu-lock {
@@ -429,59 +457,256 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .stu-fields label,
     .stu-question-label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
+      color: #475569;
       margin-bottom: 6px;
     }
 
-    #stu-card input[readonly],
-    #stu-card textarea[readonly] {
-      background: #f2f4f7;
+    .stu-box {
+      position: relative;
     }
 
-    #stu-question { min-height: 84px; }
+    .stu-box .stu-icon,
+    .stu-box .stu-lock-icon,
+    .stu-box .stu-chevron {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      color: #94a3b8;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
 
-    #stu-err { min-height: 18px; margin-top: 8px; }
+    .stu-box .stu-icon { left: 12px; }
+    .stu-box .stu-lock-icon,
+    .stu-box .stu-chevron { right: 12px; }
+
+    .stu-box-question .stu-icon {
+      top: 14px;
+      transform: none;
+    }
+
+    #stu-card input,
+    #stu-card select,
+    #stu-card textarea {
+      height: 42px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14.5px;
+      padding: 0 36px;
+    }
+
+    #stu-card select {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    #stu-card input[readonly] {
+      background: #f8fafc;
+    }
+
+    #stu-question {
+      height: auto;
+      min-height: 64px;
+      padding: 10px 12px 10px 36px;
+      resize: vertical;
+    }
+
+    #stu-err { min-height: 0; margin-top: 8px; }
+    #stu-err:empty { display: none; margin: 0; }
 
     .stu-actions {
       display: flex;
-      justify-content: flex-end;
-      margin-top: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
     }
 
-    #stu-result { margin-top: 16px; }
+    .stu-privacy-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #64748b;
+      font-size: 12.5px;
+    }
+
+    .stu-privacy-note svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    #stu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #3b6cf6;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(59, 108, 246, .25);
+    }
+
+    #stu-btn:hover { background: #2f5ee0; }
+
+    #stu-btn .stu-btn-arrow {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    #stu-btn.stu-ask-again {
+      background: #fff;
+      color: #3b6cf6;
+      border: 1px solid #c7d7fe;
+      box-shadow: none;
+    }
+
+    #stu-btn.stu-ask-again:hover { background: #fff; }
+
+    #stu-btn.stu-ask-again .stu-btn-arrow,
+    #stu-btn.stu-checking .stu-btn-arrow { display: none; }
+
+    .stu-inner-tabs {
+      display: inline-flex;
+      background: #f1f4f9;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .stu-inner-tabs button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .stu-inner-tabs button.active {
+      background: #fff;
+      color: #101828;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+    }
+
+    #stu-card #stu-history-search {
+      height: 42px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+    }
+
+    .stu-history-wrap { overflow-x: auto; }
+
+    .stu-history-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .stu-history-table th,
+    .stu-history-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 8px;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 13.5px;
+    }
+
+    .stu-history-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .stu-history-empty {
+      color: #64748b;
+      font-size: 13.5px;
+      padding: 8px 0 2px;
+    }
+
+    .hist-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .hist-pill.eligible { color: #15803d; background: #dcfce7; }
+    .hist-pill.ineligible { color: #b42318; background: #fee4e2; }
+    .hist-pill.unknown { color: #b54708; background: #fef0c7; }
+
+    .hist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hist-chip {
+      appearance: none;
+      border: 0;
+      background: #eef3ff;
+      color: #3b6cf6;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .hist-proof-row td {
+      background: #f8faff;
+      color: #344054;
+      white-space: pre-wrap;
+    }
+
+    #stu-result { margin-top: 12px; }
 
     .verdict {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       border-radius: 12px;
-      padding: 18px;
+      padding: 12px 16px;
       border: 1px solid;
     }
 
     .verdict-icon {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       flex-shrink: 0;
     }
 
     .verdict h3 {
       margin: 0 0 4px;
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 700;
     }
 
@@ -495,7 +720,7 @@
     .verdict.unknown .verdict-icon { background: #f79009; }
 
     .stu-section-title {
-      margin: 18px 0 8px;
+      margin: 12px 0 8px;
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
@@ -503,25 +728,34 @@
       color: #344054;
     }
 
-    .req-table {
-      width: 100%;
-      border-collapse: collapse;
+    .req-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid #eef2f7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
     }
 
-    .req-table th {
-      font-size: 12px;
-      color: #667085;
-      background: #f9fafb;
-      text-align: left;
-      font-weight: 600;
-      padding: 10px 12px;
-    }
+    .req-row:first-of-type { margin-top: 0; }
 
-    .req-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #eaecf0;
+    .req-text {
       font-size: 14px;
-      vertical-align: top;
+      color: #101828;
+    }
+
+    .req-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .req-value {
+      font-size: 14px;
+      font-weight: 600;
     }
 
     .status-pill {
@@ -537,16 +771,30 @@
     .status-pill.amber { background: #fffaeb; color: #b54708; }
 
     .evidence-row {
-      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border: 1px solid #eef2f7;
       border-radius: 10px;
-      padding: 12px;
-      margin-top: 8px;
+      padding: 10px 12px;
+      margin-top: 7px;
     }
+
+    .stu-section-title + .evidence-row { margin-top: 0; }
 
     .evidence-id {
       font-weight: 700;
       color: #3b6cf6;
-      margin-right: 8px;
+      background: #eef3ff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      flex-shrink: 0;
+    }
+
+    .evidence-full {
+      color: #344054;
+      font-size: 13px;
+      white-space: pre-wrap;
     }
 
     .api-flow {
@@ -759,7 +1007,7 @@
         </div>
       </div>
       <h1>Placement eligibility decisions, backed by proof.</h1>
-      <p class="sub">The university keeps its documents here. Students ask, and get a decision with the exact documents that prove it.</p>
+      <p class="sub">Ask about a drive and get the answer with the official records behind it.</p>
     </div>
   </header>
 
@@ -885,26 +1133,72 @@
     </section>
     <section id="tab-student" role="tabpanel" hidden>
       <div class="card" id="stu-card">
-        <h2>Check your eligibility <span id="stu-lock"></span></h2>
+        <div class="stu-inner-tabs" role="tablist">
+          <button type="button" class="active" id="stu-tab-check" role="tab" aria-selected="true">Check eligibility</button>
+          <button type="button" id="stu-tab-history" role="tab" aria-selected="false">My past checks</button>
+        </div>
+        <div id="stu-check-view">
+        <div class="stu-title-row">
+          <h2>Check your eligibility <span id="stu-lock"></span></h2>
+          <span class="stu-badge">Official records only</span>
+        </div>
         <div class="stu-fields">
           <div>
             <label for="stu-name">Full name</label>
-            <input id="stu-name" type="text" readonly>
+            <div class="stu-box">
+              <svg class="stu-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M5 19c1.4-3 4-4.5 7-4.5S17.6 16 19 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input id="stu-name" type="text" readonly>
+              <svg class="stu-lock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
           </div>
           <div>
             <label for="stu-roll">Roll number</label>
-            <input id="stu-roll" type="text" readonly>
+            <div class="stu-box">
+              <svg class="stu-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="11" r="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M13 10h4M13 13h4M7 16h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="stu-roll" type="text" readonly>
+              <svg class="stu-lock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
           </div>
           <div>
             <label for="stu-company">Company &amp; role</label>
-            <input id="stu-company" type="text">
+            <div class="stu-box">
+              <svg class="stu-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3 13h18" stroke="currentColor" stroke-width="1.8"/></svg>
+              <select id="stu-company"></select>
+              <svg class="stu-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
           </div>
         </div>
         <label class="stu-question-label" for="stu-question">Your question</label>
-        <textarea id="stu-question" rows="3" placeholder="e.g. Am I eligible for this role?"></textarea>
+        <div class="stu-box stu-box-question">
+          <svg class="stu-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6A2.5 2.5 0 0 1 16.5 15H10l-4 3.5V15H7.5A2.5 2.5 0 0 1 5 12.5v-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <textarea id="stu-question" rows="3" placeholder="e.g. Am I eligible for this role?"></textarea>
+        </div>
         <div class="err" id="stu-err"></div>
         <div class="stu-actions">
-          <button type="button" class="btn primary" id="stu-btn">Check eligibility</button>
+          <div class="stu-privacy-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 5 6.1v5.4c0 4.5 2.9 7.8 7 9.3 4.1-1.5 7-4.8 7-9.3V6.1L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>You can only check your own eligibility.</span>
+          </div>
+          <button type="button" class="btn primary" id="stu-btn"><span id="stu-btn-label">Check eligibility</span><svg class="stu-btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        </div>
+        <div id="stu-history-view" hidden>
+          <input id="stu-history-search" type="text" placeholder="Search by company, e.g. Orion">
+          <div class="stu-history-wrap" id="stu-history-wrap">
+            <table class="stu-history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Company &amp; role</th>
+                  <th>Your question</th>
+                  <th>Eligibility</th>
+                  <th>Proof</th>
+                </tr>
+              </thead>
+              <tbody id="stu-history-body"></tbody>
+            </table>
+          </div>
+          <div class="stu-history-empty" id="stu-history-empty" hidden></div>
         </div>
       </div>
       <div class="card" id="stu-result" hidden></div>
@@ -1166,7 +1460,12 @@
       else sessionWho.textContent = studentHeader(readStudent()) || (user || "");
       setTabVisibility(role);
       showTab(role === "student" ? "student" : "university");
-      if (role === "student") fillStudentIdentity();
+      if (role === "student") {
+        fillStudentIdentity();
+        historyOpenKey = "";
+        showStuInnerTab("check");
+        renderStudentHistory();
+      }
     }
 
     function signOut() {
@@ -1367,7 +1666,52 @@
       return nextId();
     }
 
+    function driveLabelFromText(text) {
+      const raw = text != null ? String(text) : "";
+      const low = raw.toLowerCase();
+      if (low.indexOf("draft") !== -1 || low.indexOf("not approved") !== -1 || low.indexOf("proposal") !== -1) return "";
+      if (low.indexOf("final") === -1) return "";
+      if (low.indexOf("eligibility") === -1 && low.indexOf("criteria") === -1) return "";
+      const match = raw.match(/Final\s+(?:eligibility(?:\s+criteria)?|criteria),\s*(.+?)(?:[:\(]|$)/i);
+      return match ? match[1].trim() : "";
+    }
+
+    function fillDriveSelect() {
+      const select = document.getElementById("stu-company");
+      if (!select) return;
+      const current = select.value;
+      const labels = [];
+      const seen = {};
+      docs.forEach(function (doc) {
+        const label = driveLabelFromText(doc && doc.text);
+        if (!label || seen[label]) return;
+        seen[label] = true;
+        labels.push(label);
+      });
+      labels.sort(function (a, b) {
+        return a.localeCompare(b);
+      });
+      while (select.firstChild) select.removeChild(select.firstChild);
+      if (!labels.length) {
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.disabled = true;
+        empty.selected = true;
+        empty.textContent = "No drives available yet";
+        select.appendChild(empty);
+        return;
+      }
+      labels.forEach(function (label) {
+        const opt = document.createElement("option");
+        opt.value = label;
+        opt.textContent = label;
+        select.appendChild(opt);
+      });
+      if (current && seen[current]) select.value = current;
+    }
+
     function renderDocs() {
+      fillDriveSelect();
       docsCount.textContent = "(" + docs.length + ")";
       while (docsBody.firstChild) docsBody.removeChild(docsBody.firstChild);
 
@@ -1639,8 +1983,20 @@
     const stuBtn = document.getElementById("stu-btn");
     const stuLock = document.getElementById("stu-lock");
     const stuResult = document.getElementById("stu-result");
+    const stuBtnLabel = document.getElementById("stu-btn-label");
+    const stuTabCheck = document.getElementById("stu-tab-check");
+    const stuTabHistory = document.getElementById("stu-tab-history");
+    const stuCheckView = document.getElementById("stu-check-view");
+    const stuHistoryView = document.getElementById("stu-history-view");
+    const stuHistorySearch = document.getElementById("stu-history-search");
+    const stuHistoryBody = document.getElementById("stu-history-body");
+    const stuHistoryEmpty = document.getElementById("stu-history-empty");
+    const stuHistoryWrap = document.getElementById("stu-history-wrap");
     const stuFields = [stuName, stuRoll, stuCompany, stuQuestion];
     let stuMode = "check";
+    let stuInnerTab = "check";
+    let stuResultOpen = false;
+    let historyOpenKey = "";
 
     function setStuError(msg) {
       stuErr.textContent = msg || "";
@@ -1649,6 +2005,7 @@
     function setStuLocked(locked) {
       stuFields.forEach(function (el) {
         if (el === stuName || el === stuRoll) el.readOnly = true;
+        else if (el.tagName === "SELECT") el.disabled = locked;
         else el.readOnly = locked;
       });
       stuLock.textContent = locked ? "🔒 locked" : "";
@@ -1658,19 +2015,183 @@
       stuMode = "check";
       stuBtn.disabled = false;
       stuBtn.className = "btn primary";
-      stuBtn.textContent = "Check eligibility";
+      stuBtnLabel.textContent = "Check eligibility";
     }
 
     function setStuResetButton() {
       stuMode = "reset";
       stuBtn.disabled = false;
-      stuBtn.className = "btn";
-      stuBtn.textContent = "Ask another question";
+      stuBtn.className = "btn stu-ask-again";
+      stuBtnLabel.textContent = "Ask another question";
     }
 
     function clearStuResult() {
       while (stuResult.firstChild) stuResult.removeChild(stuResult.firstChild);
       stuResult.hidden = true;
+      stuResultOpen = false;
+    }
+
+    function showStuInnerTab(name) {
+      stuInnerTab = name === "history" ? "history" : "check";
+      const historyOn = stuInnerTab === "history";
+      stuTabCheck.classList.toggle("active", !historyOn);
+      stuTabHistory.classList.toggle("active", historyOn);
+      stuTabCheck.setAttribute("aria-selected", historyOn ? "false" : "true");
+      stuTabHistory.setAttribute("aria-selected", historyOn ? "true" : "false");
+      stuCheckView.hidden = historyOn;
+      stuHistoryView.hidden = !historyOn;
+      stuResult.hidden = historyOn || !stuResultOpen;
+      if (historyOn) renderStudentHistory();
+    }
+
+    function historyKey(roll) {
+      return "cw_history_" + String(roll || "");
+    }
+
+    function readStudentHistory() {
+      const student = readStudent();
+      const roll = student && student.roll ? String(student.roll) : "";
+      if (!roll) return [];
+      try {
+        const raw = localStorage.getItem(historyKey(roll));
+        const data = raw ? JSON.parse(raw) : [];
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function shownEvidence(result, proof) {
+      if (proof && proof.error) return [];
+      const evidence = result && Array.isArray(result.evidence) ? result.evidence : [];
+      const allowed = proof && proof.allowed ? proof.allowed : null;
+      const shown = [];
+      evidence.forEach(function (id) {
+        if (allowed && !allowed[String(id)]) return;
+        const doc = findDocById(id);
+        shown.push({
+          id: String(id),
+          text: doc && doc.text != null ? String(doc.text) : "(document not found)"
+        });
+      });
+      return shown;
+    }
+
+    function saveStudentHistory(result, proof, company, asked) {
+      const student = readStudent();
+      const roll = student && student.roll ? String(student.roll) : "";
+      if (!roll) return;
+      const rows = readStudentHistory();
+      rows.unshift({
+        time: new Date().toISOString(),
+        company_role: company,
+        question: asked,
+        decision: result && result.decision ? String(result.decision) : "insufficient_info",
+        evidence: shownEvidence(result, proof)
+      });
+      try {
+        localStorage.setItem(historyKey(roll), JSON.stringify(rows.slice(0, 50)));
+      } catch (e) {}
+      renderStudentHistory();
+    }
+
+    function formatHistoryTime(value) {
+      const date = new Date(value);
+      if (isNaN(date.getTime())) return "";
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      return date.getDate() + " " + months[date.getMonth()] + ", " + hh + ":" + mm;
+    }
+
+    function historyDecisionPill(decision) {
+      const pill = document.createElement("span");
+      pill.className = "hist-pill";
+      if (decision === "eligible") {
+        pill.classList.add("eligible");
+        pill.textContent = "Eligible";
+      } else if (decision === "ineligible") {
+        pill.classList.add("ineligible");
+        pill.textContent = "Not eligible";
+      } else {
+        pill.classList.add("unknown");
+        pill.textContent = "Can't decide";
+      }
+      return pill;
+    }
+
+    function renderStudentHistory() {
+      if (!stuHistoryBody) return;
+      while (stuHistoryBody.firstChild) stuHistoryBody.removeChild(stuHistoryBody.firstChild);
+      const query = stuHistorySearch && stuHistorySearch.value ? stuHistorySearch.value.trim().toLowerCase() : "";
+      const rows = readStudentHistory();
+      const filtered = rows.filter(function (row) {
+        const company = row && row.company_role != null ? String(row.company_role) : "";
+        return !query || company.toLowerCase().indexOf(query) !== -1;
+      });
+      if (!rows.length) {
+        if (stuHistoryWrap) stuHistoryWrap.hidden = true;
+        stuHistoryEmpty.hidden = false;
+        stuHistoryEmpty.textContent = "No checks yet. Your results will appear here.";
+        return;
+      }
+      if (!filtered.length) {
+        if (stuHistoryWrap) stuHistoryWrap.hidden = true;
+        stuHistoryEmpty.hidden = false;
+        stuHistoryEmpty.textContent = "No checks match this company.";
+        return;
+      }
+      if (stuHistoryWrap) stuHistoryWrap.hidden = false;
+      stuHistoryEmpty.hidden = true;
+      stuHistoryEmpty.textContent = "";
+      filtered.forEach(function (row, index) {
+        const tr = document.createElement("tr");
+        const dateTd = document.createElement("td");
+        dateTd.textContent = formatHistoryTime(row && row.time);
+        const companyTd = document.createElement("td");
+        companyTd.textContent = row && row.company_role != null ? String(row.company_role) : "";
+        const questionTd = document.createElement("td");
+        questionTd.textContent = row && row.question != null ? String(row.question) : "";
+        const decisionTd = document.createElement("td");
+        decisionTd.appendChild(historyDecisionPill(row && row.decision));
+        const proofTd = document.createElement("td");
+        const chips = document.createElement("div");
+        chips.className = "hist-chips";
+        const evidence = row && Array.isArray(row.evidence) ? row.evidence : [];
+        evidence.forEach(function (item, chipIndex) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "hist-chip";
+          chip.textContent = item && item.id != null ? String(item.id) : "";
+          chip.addEventListener("click", function () {
+            const key = index + ":" + chipIndex;
+            historyOpenKey = historyOpenKey === key ? "" : key;
+            renderStudentHistory();
+          });
+          chips.appendChild(chip);
+        });
+        proofTd.appendChild(chips);
+        tr.appendChild(dateTd);
+        tr.appendChild(companyTd);
+        tr.appendChild(questionTd);
+        tr.appendChild(decisionTd);
+        tr.appendChild(proofTd);
+        stuHistoryBody.appendChild(tr);
+        const openPrefix = index + ":";
+        if (historyOpenKey.indexOf(openPrefix) === 0) {
+          const chipIndex = Number(historyOpenKey.slice(openPrefix.length));
+          const item = evidence[chipIndex];
+          if (item) {
+            const proofRow = document.createElement("tr");
+            proofRow.className = "hist-proof-row";
+            const proofCell = document.createElement("td");
+            proofCell.colSpan = 5;
+            proofCell.textContent = item.text != null ? String(item.text) : "";
+            proofRow.appendChild(proofCell);
+            stuHistoryBody.appendChild(proofRow);
+          }
+        }
+      });
     }
 
     function findDocById(id) {
@@ -1781,34 +2302,23 @@
         reqTitle.textContent = "REQUIREMENTS";
         stuResult.appendChild(reqTitle);
 
-        const table = document.createElement("table");
-        table.className = "req-table";
-        const thead = document.createElement("thead");
-        const headRow = document.createElement("tr");
-        ["Requirement", "Your record", "Status"].forEach(function (label) {
-          const th = document.createElement("th");
-          th.textContent = label;
-          headRow.appendChild(th);
-        });
-        thead.appendChild(headRow);
-        table.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
         requirements.forEach(function (item) {
-          const tr = document.createElement("tr");
-          const reqTd = document.createElement("td");
-          reqTd.textContent = item && item.requirement != null ? String(item.requirement) : "";
-          const valTd = document.createElement("td");
-          valTd.textContent = item && item.value != null && String(item.value) !== "" ? String(item.value) : "—";
-          const stTd = document.createElement("td");
-          stTd.appendChild(statusPill(item && item.status));
-          tr.appendChild(reqTd);
-          tr.appendChild(valTd);
-          tr.appendChild(stTd);
-          tbody.appendChild(tr);
+          const row = document.createElement("div");
+          row.className = "req-row";
+          const reqText = document.createElement("div");
+          reqText.className = "req-text";
+          reqText.textContent = item && item.requirement != null ? String(item.requirement) : "";
+          const side = document.createElement("div");
+          side.className = "req-side";
+          const valEl = document.createElement("div");
+          valEl.className = "req-value";
+          valEl.textContent = item && item.value != null && String(item.value) !== "" ? String(item.value) : "—";
+          side.appendChild(valEl);
+          side.appendChild(statusPill(item && item.status));
+          row.appendChild(reqText);
+          row.appendChild(side);
+          stuResult.appendChild(row);
         });
-        table.appendChild(tbody);
-        stuResult.appendChild(table);
       }
 
       const evTitle = document.createElement("div");
@@ -1830,11 +2340,12 @@
           const idEl = document.createElement("span");
           idEl.className = "evidence-id";
           idEl.textContent = String(id);
-          const textEl = document.createElement("span");
           const doc = findDocById(id);
-          textEl.textContent = doc && doc.text != null ? String(doc.text) : "(document not found)";
+          const full = document.createElement("div");
+          full.className = "evidence-full";
+          full.textContent = doc && doc.text != null ? String(doc.text) : "(document not found)";
           row.appendChild(idEl);
-          row.appendChild(textEl);
+          row.appendChild(full);
           stuResult.appendChild(row);
         });
       }
@@ -1872,7 +2383,8 @@
       const student = readStudent() || { first: "", middle: "", last: "", roll: "" };
 
       stuBtn.disabled = true;
-      stuBtn.textContent = "Checking…";
+      stuBtn.className = "btn primary stu-checking";
+      stuBtnLabel.textContent = "Checking…";
 
       function privacyFailed() {
         setStuError("Couldn't run the privacy check. Please try again.");
@@ -1905,7 +2417,8 @@
         }
         if (privacy.question === "other") {
           renderPrivacyBlock();
-          stuResult.hidden = false;
+          stuResultOpen = true;
+          stuResult.hidden = stuInnerTab !== "check";
           setStuResetButton();
           return;
         }
@@ -1937,8 +2450,9 @@
             return { id: String(id), text: doc && doc.text != null ? String(doc.text) : "" };
           });
           return postPrivacy(asked, proofDocs).then(function (labels) {
+            let proof;
             if (!labels || labels.error) {
-              renderStudentResult(result, { error: true });
+              proof = { error: true };
             } else {
               const allowed = {};
               (Array.isArray(labels.documents) ? labels.documents : []).forEach(function (item) {
@@ -1946,13 +2460,19 @@
                 const label = item.label != null ? String(item.label) : "";
                 if (label === "self" || label === "general") allowed[String(item.id)] = true;
               });
-              renderStudentResult(result, { allowed: allowed });
+              proof = { allowed: allowed };
             }
-            stuResult.hidden = false;
+            renderStudentResult(result, proof);
+            saveStudentHistory(result, proof, company, asked);
+            stuResultOpen = true;
+            stuResult.hidden = stuInnerTab !== "check";
             setStuResetButton();
           }, function () {
-            renderStudentResult(result, { error: true });
-            stuResult.hidden = false;
+            const proof = { error: true };
+            renderStudentResult(result, proof);
+            saveStudentHistory(result, proof, company, asked);
+            stuResultOpen = true;
+            stuResult.hidden = stuInnerTab !== "check";
             setStuResetButton();
           });
         }).catch(function (err) {
@@ -1970,11 +2490,27 @@
       el.addEventListener("input", function () {
         setStuError("");
       });
+      el.addEventListener("change", function () {
+        setStuError("");
+      });
     });
 
     stuBtn.addEventListener("click", function () {
       if (stuMode === "reset") resetStudentForm();
       else checkEligibility();
+    });
+
+    stuTabCheck.addEventListener("click", function () {
+      showStuInnerTab("check");
+    });
+
+    stuTabHistory.addEventListener("click", function () {
+      showStuInnerTab("history");
+    });
+
+    stuHistorySearch.addEventListener("input", function () {
+      historyOpenKey = "";
+      renderStudentHistory();
     });
 
     const apiRaw = document.getElementById("api-raw");
