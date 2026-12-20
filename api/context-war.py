@@ -150,15 +150,11 @@ class handler(BaseHTTPRequestHandler):
             key = _clean(os.environ.get("ANTHROPIC_API_KEY"))
             key_present = bool(key)
             model = _clean(os.environ.get("ANTHROPIC_MODEL")) or "missing"
-        key_has_bad_chars = any(ch in " \t\r\n" or ord(ch) > 127 for ch in key)
         self._send(200, {
             "ok": True,
             "service": "context-war",
             "key_present": key_present,
             "model": model,
-            "key_length": len(key),
-            "key_start": key[:7],
-            "key_has_bad_chars": key_has_bad_chars,
         })
 
     def do_POST(self):
