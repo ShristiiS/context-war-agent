@@ -420,6 +420,68 @@
       display: block;
     }
 
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .confirm-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 22px;
+      width: 340px;
+      max-width: calc(100% - 32px);
+      box-shadow: 0 16px 40px rgba(16, 24, 40, 0.18);
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .confirm-preview {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #667085;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .confirm-no,
+    .confirm-yes {
+      appearance: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .confirm-no {
+      background: #fff;
+      border: 1px solid #d0d5dd;
+      color: var(--text);
+    }
+
+    .confirm-yes {
+      background: #2f6bf2;
+      border: 1px solid #2f6bf2;
+      color: #fff;
+    }
+
     .empty-row td {
       color: var(--muted);
       text-align: center;
@@ -1737,12 +1799,76 @@
     let toastTimer = null;
 
     function hideToast() {
-      if (!toastEl) return;
-      toastEl.classList.remove("show");
+      if (toastEl) toastEl.classList.remove("show");
       if (toastTimer) {
         clearTimeout(toastTimer);
         toastTimer = null;
       }
+      clearAddMessages();
+      fileNameEl.textContent = "";
+      fileNameEl.classList.remove("ok", "warn", "err");
+      uploadErr.textContent = "";
+      clearUploadDup();
+    }
+
+    let confirmBackdrop = null;
+    let confirmOnYes = null;
+
+    function closeConfirm() {
+      if (!confirmBackdrop) return;
+      confirmBackdrop.remove();
+      confirmBackdrop = null;
+      confirmOnYes = null;
+      document.removeEventListener("keydown", onConfirmKey);
+    }
+
+    function onConfirmKey(e) {
+      if (e.key === "Escape") closeConfirm();
+    }
+
+    function openConfirm(title, preview, onYes) {
+      closeConfirm();
+      confirmOnYes = onYes;
+      confirmBackdrop = document.createElement("div");
+      confirmBackdrop.className = "confirm-backdrop";
+      const box = document.createElement("div");
+      box.className = "confirm-box";
+      const titleEl = document.createElement("p");
+      titleEl.className = "confirm-title";
+      titleEl.textContent = title;
+      box.appendChild(titleEl);
+      if (preview != null) {
+        const previewEl = document.createElement("p");
+        previewEl.className = "confirm-preview";
+        const text = String(preview);
+        previewEl.textContent = text.length > 60 ? text.slice(0, 60) + "…" : text;
+        box.appendChild(previewEl);
+      }
+      const actions = document.createElement("div");
+      actions.className = "confirm-actions";
+      const noBtn = document.createElement("button");
+      noBtn.type = "button";
+      noBtn.className = "confirm-no";
+      noBtn.textContent = "No";
+      noBtn.addEventListener("click", closeConfirm);
+      const yesBtn = document.createElement("button");
+      yesBtn.type = "button";
+      yesBtn.className = "confirm-yes";
+      yesBtn.textContent = "Yes";
+      yesBtn.addEventListener("click", function () {
+        const fn = confirmOnYes;
+        closeConfirm();
+        if (fn) fn();
+      });
+      actions.appendChild(noBtn);
+      actions.appendChild(yesBtn);
+      box.appendChild(actions);
+      confirmBackdrop.appendChild(box);
+      confirmBackdrop.addEventListener("click", function (e) {
+        if (e.target === confirmBackdrop) closeConfirm();
+      });
+      document.body.appendChild(confirmBackdrop);
+      document.addEventListener("keydown", onConfirmKey);
     }
 
     function showToast(message, kind) {
@@ -1944,10 +2070,13 @@
         removeBtn.title = "Remove";
         removeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         removeBtn.addEventListener("click", function () {
-          docs.splice(index, 1);
-          saveDocs(docs);
-          renderDocs();
-          showToast("Removed " + removeId, "success");
+          const preview = doc.text != null ? String(doc.text) : "";
+          openConfirm("Are you sure you want to delete " + removeId + "?", preview, function () {
+            docs.splice(index, 1);
+            saveDocs(docs);
+            renderDocs();
+            showToast("Removed " + removeId, "success");
+          });
         });
         removeTd.appendChild(removeBtn);
         tr.appendChild(removeTd);
@@ -2173,9 +2302,13 @@
     });
 
     clearAllBtn.addEventListener("click", function () {
-      docs = [];
-      saveDocs(docs);
-      renderDocs();
+      const n = docs.length;
+      openConfirm("Are you sure you want to delete all " + n + " documents?", null, function () {
+        docs = [];
+        saveDocs(docs);
+        renderDocs();
+        showToast("Removed all documents", "success");
+      });
     });
 
     const stuName = document.getElementById("stu-name");
