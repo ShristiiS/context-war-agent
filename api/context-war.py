@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler
 
@@ -165,6 +166,7 @@ class handler(BaseHTTPRequestHandler):
         case_id = ""
         documents = []
         fallback = False
+        hard_stop = False
         decision = "insufficient_info"
         evidence = []
         try:
@@ -188,26 +190,60 @@ class handler(BaseHTTPRequestHandler):
             sheet = None
             try:
                 from agent.pipeline import run_case
-                result = run_case({
-                    "case_id": case_id,
-                    "question": question,
-                    "documents": documents,
-                }, show_steps=show_steps, deadline_seconds=24)
-                sheet = result.get("sheet")
-                decision = result.get("decision")
-                evidence = result.get("evidence")
-                if decision not in DECISIONS:
-                    decision = "insufficient_info"
-                evidence = guard_evidence(evidence, documents, sheet)
-                if documents and not evidence:
-                    evidence = guard_evidence([], documents, sheet)
-                payload = {
-                    "case_id": case_id,
-                    "decision": decision,
-                    "evidence": evidence,
-                }
-                if show_steps and isinstance(result.get("steps"), dict):
-                    payload["steps"] = result["steps"]
+                progress = {}
+                box = {}
+
+                def worker():
+                    try:
+                        box["result"] = run_case({
+                            "case_id": case_id,
+                            "question": question,
+                            "documents": documents,
+                        }, show_steps=show_steps, deadline_seconds=24, progress=progress)
+                    except Exception as e:
+                        box["error"] = e
+
+                thread = threading.Thread(target=worker, daemon=True)
+                thread.start()
+                thread.join(max(0.0, 26.0 - (time.time() - started)))
+                if thread.is_alive():
+                    hard_stop = True
+                    sheet = progress.get("sheet")
+                    if progress.get("decision") in DECISIONS:
+                        decision = progress.get("decision")
+                        evidence = progress.get("evidence")
+                        evidence = guard_evidence(evidence, documents, sheet)
+                        if documents and not evidence:
+                            evidence = guard_evidence([], documents, sheet)
+                        payload = {
+                            "case_id": case_id,
+                            "decision": decision,
+                            "evidence": evidence,
+                        }
+                    else:
+                        fallback = True
+                        payload = fallback_payload(case_id, documents, sheet)
+                        decision = payload["decision"]
+                        evidence = payload["evidence"]
+                elif "error" in box:
+                    raise box["error"]
+                else:
+                    result = box.get("result") or {}
+                    sheet = result.get("sheet")
+                    decision = result.get("decision")
+                    evidence = result.get("evidence")
+                    if decision not in DECISIONS:
+                        decision = "insufficient_info"
+                    evidence = guard_evidence(evidence, documents, sheet)
+                    if documents and not evidence:
+                        evidence = guard_evidence([], documents, sheet)
+                    payload = {
+                        "case_id": case_id,
+                        "decision": decision,
+                        "evidence": evidence,
+                    }
+                    if show_steps and isinstance(result.get("steps"), dict):
+                        payload["steps"] = result["steps"]
             except Exception as e:
                 fallback = True
                 payload = fallback_payload(case_id, documents, sheet)
@@ -225,8 +261,9 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, payload)
             except Exception:
                 pass
-        log_line("case_id=%s  decision=%s  evidence=%d  seconds=%.2f  fallback=%s" % (
-            case_id, decision, len(evidence), time.time() - started, "yes" if fallback else "no"))
+        log_line("case_id=%s  decision=%s  evidence=%d  seconds=%.2f  fallback=%s  hard_stop=%s" % (
+            case_id, decision, len(evidence), time.time() - started,
+            "yes" if fallback else "no", "yes" if hard_stop else "no"))
 
     def log_message(self, format, *args):
         return

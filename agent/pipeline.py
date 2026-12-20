@@ -1,7 +1,7 @@
 """Shared Policy Agent, Investigator, Skeptic and decision logic.
 Used by tools/policy_all.py, tools/investigator_all.py and the live API.
 """
-import ast, json, os, re, time, urllib.request, urllib.error
+import ast, json, os, re, threading, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor, wait
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -121,6 +121,39 @@ def extract_text(data):
     return "".join(parts)
 
 
+def http_json_call(req, timeout):
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        data = json.load(r)
+        status = str(getattr(r, "status", 200) or 200)
+    usage = data.get("usage") or {}
+    raw = extract_text(data)
+    parsed = parse_model_json(raw)
+    return parsed, usage, raw, status
+
+
+class WallclockTimeout(Exception):
+    pass
+
+
+def run_with_wallclock(fn, timeout):
+    box = {}
+
+    def worker():
+        try:
+            box["ok"] = fn()
+        except Exception as e:
+            box["err"] = e
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        raise WallclockTimeout("wallclock_timeout")
+    if "err" in box:
+        raise box["err"]
+    return box.get("ok")
+
+
 def call(system, user_content, model=None, max_tokens=4000, extra_body=None, stage=None):
     started = time.time()
     used_model = model or MODEL
@@ -152,14 +185,31 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None, sta
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=call_timeout()) as r:
-                data = json.load(r)
-                status = str(getattr(r, "status", 200) or 200)
-            usage = data.get("usage") or {}
-            raw = extract_text(data)
-            parsed = parse_model_json(raw)
+            timeout = call_timeout()
+            parsed, usage, raw, status = run_with_wallclock(
+                lambda req=req, timeout=timeout: http_json_call(req, timeout), timeout)
             log_ai_call(stage, used_model, status, time.time() - started)
             return parsed, usage, raw, stats
+        except WallclockTimeout:
+            last_error = "wallclock_timeout"
+            status = "wallclock_timeout"
+            print(hide_secrets("AI call stage=%s status=wallclock_timeout seconds=%.2f" % (
+                stage, time.time() - started)))
+            label = last_error
+            if attempt < 3 and retry_fits():
+                wait_for = 5 * (attempt + 1)
+                left = seconds_left()
+                if left is not None:
+                    wait_for = min(wait_for, max(0.0, left - 4.0))
+                stats["failed"].append({"error": label, "wait_seconds": wait_for})
+                stats["retries"] += 1
+                stats["wait_seconds"] += wait_for
+                if wait_for:
+                    time.sleep(wait_for)
+                continue
+            stats["failed"].append({"error": label, "wait_seconds": 0})
+            log_ai_call(stage, used_model, status, time.time() - started)
+            return {"_error": last_error}, usage, raw, stats
         except urllib.error.HTTPError as e:
             last_error = "HTTP %s: %s" % (e.code, e.read().decode()[:300])
             status = "HTTP %s" % e.code
@@ -1238,7 +1288,16 @@ def rows_from_answers(work, answers, sheet, texts, problems, mismatches):
     return investigators, rule_rows, decided, decision, evidence
 
 
-def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
+def store_progress(progress, decision, evidence, sheet=None):
+    if not isinstance(progress, dict):
+        return
+    progress["decision"] = decision
+    progress["evidence"] = list(evidence or [])
+    if sheet is not None:
+        progress["sheet"] = sheet
+
+
+def decide_case(case, sheet, use_skeptic=False, deadline_at=None, progress=None):
     texts = {d["id"]: d["text"] for d in case["input"]["documents"]}
     status = str(sheet.get("status") or "")
     conflicts = [c for c in as_list(sheet.get("conflicts")) if c]
@@ -1266,6 +1325,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
         decision = STATUS_DECISION.get(status, "insufficient_info")
         evidence = unique_ids(as_list(sheet.get("status_source_ids")), texts)[:5]
         evidence = finalize_evidence(evidence, sheet, decision, [], texts, documents)
+        store_progress(progress, decision, evidence, sheet)
         skeptic_info["draft_decision"] = decision
         usage_in = 0
         usage_out = 0
@@ -1362,6 +1422,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
     evidence = finalize_evidence(evidence, sheet, decision, decided, texts, documents)
     draft_decision = decision
     draft_evidence = list(evidence)
+    store_progress(progress, draft_decision, draft_evidence, sheet)
     skeptic_info["draft_decision"] = draft_decision
     skeptic_usage = {"input_tokens": 0, "output_tokens": 0}
 
@@ -1429,6 +1490,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
                 investigators, rule_rows, decided, decision, evidence = rows_from_answers(
                     work, answers, sheet, texts, problems, mismatches)
                 evidence = finalize_evidence(evidence, sheet, decision, decided, texts, documents)
+                store_progress(progress, decision, evidence, sheet)
     elif use_skeptic:
         skeptic_info["timing"] = "skipped_time"
 
@@ -1656,13 +1718,15 @@ def build_steps(case, sheet, result):
     return {"requirements": requirements, "labels": labels}
 
 
-def run_case(case, show_steps=False, deadline_seconds=24):
+def run_case(case, show_steps=False, deadline_seconds=24, progress=None):
     global _DEADLINE_AT
     started = time.time()
     deadline_at = started + float(deadline_seconds)
     _DEADLINE_AT = deadline_at
     skeptic_timing = "skipped_time"
     redos = 0
+    if progress is None:
+        progress = {}
     try:
         cleaned = case_input(case)
         wrapped = {"input": cleaned}
@@ -1671,7 +1735,7 @@ def run_case(case, show_steps=False, deadline_seconds=24):
         if not isinstance(sheet, dict) or "_error" in sheet:
             raise RuntimeError("policy agent failed")
         set_stage("investigators")
-        result = decide_case(wrapped, sheet, use_skeptic=True, deadline_at=deadline_at)
+        result = decide_case(wrapped, sheet, use_skeptic=True, deadline_at=deadline_at, progress=progress)
         skeptic_timing = ((result.get("skeptic") or {}).get("timing")) or "skipped_time"
         redos = len((result.get("skeptic") or {}).get("redone") or [])
         set_stage("final")
@@ -1681,8 +1745,10 @@ def run_case(case, show_steps=False, deadline_seconds=24):
             "evidence": result["evidence"],
             "sheet": sheet,
         }
+        store_progress(progress, out["decision"], out["evidence"], sheet)
         if show_steps:
             out["steps"] = build_steps(wrapped, sheet, result)
+            progress["steps"] = out["steps"]
         return out
     finally:
         print(hide_secrets("case done seconds=%.2f skeptic=%s redos=%d" % (
