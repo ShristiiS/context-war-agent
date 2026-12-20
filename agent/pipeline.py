@@ -1037,6 +1037,130 @@ def skeptic_message(case, sheet, investigators, decision, evidence):
     return "\n".join(lines)
 
 
+BRANCH_TOKENS = {
+    "cse", "ece", "eee", "me", "ce", "it", "cs", "ee", "ec", "mech", "civil",
+    "electrical", "electronics", "mechanical", "computer", "chemical",
+    "biotech", "aids", "aiml", "branches", "branch",
+}
+
+
+def rule_applies_to(rule):
+    value = (rule or {}).get("applies_to")
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
+def is_shared_applies_to(value):
+    low = str(value or "").strip().lower()
+    return low in ("", "all", "null")
+
+
+def names_only_student_or_branch(value):
+    low = str(value or "").strip().lower()
+    if not low:
+        return False
+    if any(word in low for word in ("branch", "student", "roll", "waiver", "except")):
+        return True
+    tokens = re.findall(r"[a-z0-9]+", low)
+    skip = {"and", "or", "only", "the", "of", "for", "to", "all"}
+    core = [tok for tok in tokens if tok not in skip]
+    return bool(core) and all(tok in BRANCH_TOKENS for tok in core)
+
+
+def is_role_applies_to(value):
+    return (not is_shared_applies_to(value)) and (not names_only_student_or_branch(value))
+
+
+def drive_role_empty(sheet):
+    drive = (sheet or {}).get("drive")
+    if not isinstance(drive, dict):
+        return True
+    role = drive.get("role")
+    return role in (None, "") or not str(role).strip()
+
+
+def sheet_role_names(sheet):
+    if not drive_role_empty(sheet):
+        return []
+    names = []
+    seen = set()
+    for rule in as_list((sheet or {}).get("rules")):
+        if not isinstance(rule, dict):
+            continue
+        value = rule_applies_to(rule)
+        if not is_role_applies_to(value):
+            continue
+        key = value.casefold()
+        if key not in seen:
+            seen.add(key)
+            names.append(value)
+    return names if len(names) >= 2 else []
+
+
+def row_in_role_group(row, role):
+    value = rule_applies_to((row or {}).get("rule") or {})
+    if is_shared_applies_to(value):
+        return True
+    return value.casefold() == str(role or "").casefold()
+
+
+def investigator_record_ids(row):
+    answer = (row or {}).get("answer") or {}
+    ids = []
+    members = (row or {}).get("members") or [row]
+    for member in members:
+        member_answer = (member or {}).get("answer") or answer
+        for cand in as_list(member_answer.get("candidates")):
+            if not isinstance(cand, dict):
+                continue
+            for item in as_list(cand.get("values")):
+                if isinstance(item, dict):
+                    ids.extend(value_cite_ids(item, include_also=True))
+            ids.extend(str(x) for x in as_list(cand.get("gap_ids")) if x not in (None, ""))
+    return ids
+
+
+def decide_from_rows(rule_rows, sheet, texts):
+    decided = effective_rows(rule_rows)
+    if any(row["outcome"] == "fail" for row in decided):
+        decision = "ineligible"
+    elif any(row["outcome"] != "pass" for row in decided):
+        decision = "insufficient_info"
+    else:
+        decision = "eligible"
+    evidence = build_evidence(decision, sheet, decided, texts, rule_rows)
+    return decided, decision, evidence
+
+
+def combine_role_results(parts, texts):
+    decisions = [item["decision"] for item in parts]
+    if decisions and all(item == "ineligible" for item in decisions):
+        decision = "ineligible"
+        evidence = list(parts[0].get("evidence") or [])
+    elif decisions and all(item == "eligible" for item in decisions):
+        decision = "eligible"
+        evidence = []
+        for item in parts:
+            evidence.extend(item.get("evidence") or [])
+    else:
+        decision = "insufficient_info"
+        evidence = []
+        for item in parts:
+            for row in item.get("rule_rows") or []:
+                evidence.extend(rule_source_ids((row.get("rule") or {})))
+        for item in parts:
+            for row in item.get("rule_rows") or []:
+                evidence.extend(investigator_record_ids(row))
+    evidence = unique_ids(evidence, texts)[:5]
+    if not evidence and parts:
+        first_ids = []
+        for row in parts[0].get("rule_rows") or []:
+            first_ids.extend(rule_source_ids((row.get("rule") or {})))
+        evidence = unique_ids(first_ids, texts)[:1]
+    return decision, evidence
+
+
 def rows_from_answers(work, answers, sheet, texts, problems, mismatches):
     investigators = {}
     rule_rows = []
@@ -1061,14 +1185,27 @@ def rows_from_answers(work, answers, sheet, texts, problems, mismatches):
             "replaced_by": replaced_by_of(answer),
             "alt_group": rule.get("_alt_group"),
         })
-    decided = effective_rows(rule_rows)
-    if any(row["outcome"] == "fail" for row in decided):
-        decision = "ineligible"
-    elif any(row["outcome"] != "pass" for row in decided):
-        decision = "insufficient_info"
+    roles = sheet_role_names(sheet)
+    if roles:
+        decided = effective_rows(rule_rows)
+        parts = []
+        for role in roles:
+            group_rows = [row for row in rule_rows if row_in_role_group(row, role)]
+            group_decided, group_decision, group_evidence = decide_from_rows(group_rows, sheet, texts)
+            parts.append({
+                "role": role,
+                "decision": group_decision,
+                "evidence": group_evidence,
+                "rule_rows": group_rows,
+                "decided": group_decided,
+            })
+        decision, evidence = combine_role_results(parts, texts)
+        print(hide_secrets("roles split: %s -> %s" % (
+            ", ".join("%s=%s" % (item["role"], item["decision"]) for item in parts),
+            decision,
+        )))
     else:
-        decision = "eligible"
-    evidence = build_evidence(decision, sheet, decided, texts, rule_rows)
+        decided, decision, evidence = decide_from_rows(rule_rows, sheet, texts)
     return investigators, rule_rows, decided, decision, evidence
 
 

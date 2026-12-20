@@ -99,6 +99,10 @@ EXTRA RULES
 - A vague notice can only make doubtful a value of the SAME kind it talks about (a grade/CGPA notice ->
   CGPA or marks only). A count of active backlogs, a branch, a status or a date is never made doubtful by a
   grade notice. A value that clearly FAILS the rule and is not covered by any notice stays a fail.
+- If the rule lists ALTERNATIVES ("A OR B", "either is enough"), check each option: the verdict is "pass"
+  if ANY option passes, "fail" only if EVERY option fails, otherwise "unknown". Report only ONE value: the
+  one for the option that decides the verdict, with status "found". Different values for different options
+  are NOT a conflict. Cite the records of that option.
 
 Answer ONLY with JSON:
 {
