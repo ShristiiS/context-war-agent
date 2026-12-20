@@ -13,10 +13,20 @@ if os.path.exists(env_path):
             k, v = line.split("=", 1)
             os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
-KEY = os.environ.get("ANTHROPIC_API_KEY")
-MODEL = os.environ.get("ANTHROPIC_MODEL")
-SKEPTIC_MODEL = (os.environ.get("SKEPTIC_MODEL") or "").strip() or MODEL
-SKEPTIC_EFFORT = (os.environ.get("SKEPTIC_EFFORT") or "").strip()
+
+def clean_env_value(value):
+    text = "" if value is None else str(value)
+    prev = None
+    while text != prev:
+        prev = text
+        text = text.strip().strip('"').strip("'")
+    return text
+
+
+KEY = clean_env_value(os.environ.get("ANTHROPIC_API_KEY"))
+MODEL = clean_env_value(os.environ.get("ANTHROPIC_MODEL"))
+SKEPTIC_MODEL = clean_env_value(os.environ.get("SKEPTIC_MODEL")) or MODEL
+SKEPTIC_EFFORT = clean_env_value(os.environ.get("SKEPTIC_EFFORT"))
 
 RETRY_STATUS = (429, 500, 502, 503, 529)
 STATUS_DECISION = {
@@ -40,16 +50,20 @@ def current_stage():
     return _STAGE
 
 
+def hide_secrets(text):
+    return re.sub(r'sk-[^\s"\']*', "sk-***", str(text or ""))
+
+
 def safe_log_text(text):
-    text = str(text or "")
+    text = hide_secrets(text)
     if KEY:
         text = text.replace(KEY, "[redacted]")
     return text[:300]
 
 
 def log_ai_call(stage, model, status, seconds):
-    print("AI call stage=%s model=%s status=%s seconds=%.2f" % (
-        stage, model or "missing", status, seconds))
+    print(hide_secrets("AI call stage=%s model=%s status=%s seconds=%.2f" % (
+        stage, model or "missing", status, seconds)))
 
 
 def prompt_text(name):

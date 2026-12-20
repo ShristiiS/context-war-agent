@@ -72,6 +72,19 @@ def guard_evidence(evidence, documents, sheet):
     return []
 
 
+def hide_secrets(text):
+    try:
+        from agent.pipeline import hide_secrets as pipeline_hide
+        return pipeline_hide(text)
+    except Exception:
+        import re
+        return re.sub(r'sk-[^\s"\']*', "sk-***", str(text or ""))
+
+
+def log_line(text):
+    print(hide_secrets(text))
+
+
 def log_fallback(exc):
     stage = "final"
     try:
@@ -79,13 +92,13 @@ def log_fallback(exc):
         stage = current_stage() or "final"
         message = safe_log_text(exc)
     except Exception:
-        message = str(exc)[:300]
+        message = hide_secrets(str(exc))[:300]
         key = os.environ.get("ANTHROPIC_API_KEY") or ""
         if key:
             message = message.replace(key, "[redacted]")
     if stage not in ("policy", "investigators", "skeptic", "final"):
         stage = "final"
-    print("fallback stage=%s  %s: %s" % (stage, type(exc).__name__, message[:300]))
+    log_line("fallback stage=%s  %s: %s" % (stage, type(exc).__name__, message[:300]))
 
 
 def fallback_payload(case_id, documents, sheet=None):
@@ -124,8 +137,15 @@ class handler(BaseHTTPRequestHandler):
             key_present = bool(KEY)
             model = MODEL or "missing"
         except Exception:
-            key_present = bool(os.environ.get("ANTHROPIC_API_KEY"))
-            model = os.environ.get("ANTHROPIC_MODEL") or "missing"
+            def _clean(value):
+                text = "" if value is None else str(value)
+                prev = None
+                while text != prev:
+                    prev = text
+                    text = text.strip().strip('"').strip("'")
+                return text
+            key_present = bool(_clean(os.environ.get("ANTHROPIC_API_KEY")))
+            model = _clean(os.environ.get("ANTHROPIC_MODEL")) or "missing"
         self._send(200, {
             "ok": True,
             "service": "context-war",
@@ -147,11 +167,11 @@ class handler(BaseHTTPRequestHandler):
                 body = json.loads(raw.decode("utf-8") if raw else "")
             except Exception:
                 self._send(400, {"error": "invalid JSON"})
-                print("case_id=  decision=  evidence=0  seconds=%.2f  fallback=no" % (time.time() - started))
+                log_line("case_id=  decision=  evidence=0  seconds=%.2f  fallback=no" % (time.time() - started))
                 return
             if not isinstance(body, dict):
                 self._send(400, {"error": "invalid JSON"})
-                print("case_id=  decision=  evidence=0  seconds=%.2f  fallback=no" % (time.time() - started))
+                log_line("case_id=  decision=  evidence=0  seconds=%.2f  fallback=no" % (time.time() - started))
                 return
 
             case_id = body["case_id"] if "case_id" in body else ""
@@ -198,7 +218,7 @@ class handler(BaseHTTPRequestHandler):
                 self._send(200, payload)
             except Exception:
                 pass
-        print("case_id=%s  decision=%s  evidence=%d  seconds=%.2f  fallback=%s" % (
+        log_line("case_id=%s  decision=%s  evidence=%d  seconds=%.2f  fallback=%s" % (
             case_id, decision, len(evidence), time.time() - started, "yes" if fallback else "no"))
 
     def log_message(self, format, *args):
