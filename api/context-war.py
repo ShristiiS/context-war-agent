@@ -192,7 +192,7 @@ class handler(BaseHTTPRequestHandler):
                     "case_id": case_id,
                     "question": question,
                     "documents": documents,
-                }, show_steps=show_steps, deadline_seconds=50)
+                }, show_steps=show_steps, deadline_seconds=24)
                 sheet = result.get("sheet")
                 decision = result.get("decision")
                 evidence = result.get("evidence")

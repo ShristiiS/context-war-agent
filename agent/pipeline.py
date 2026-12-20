@@ -2,7 +2,7 @@
 Used by tools/policy_all.py, tools/investigator_all.py and the live API.
 """
 import ast, json, os, re, time, urllib.request, urllib.error
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 env_path = os.path.join(ROOT, ".env")
@@ -39,6 +39,7 @@ CALC_OK = re.compile(r"^[0-9.+\-*/() ]+$")
 NUM_OPS = {">=", ">", "<=", "<", "=", "==", "!="}
 _PROMPTS = {}
 _STAGE = "final"
+_DEADLINE_AT = None
 
 
 def set_stage(name):
@@ -64,6 +65,26 @@ def safe_log_text(text):
 def log_ai_call(stage, model, status, seconds):
     print(hide_secrets("AI call stage=%s model=%s status=%s seconds=%.2f" % (
         stage, model or "missing", status, seconds)))
+
+
+def seconds_left():
+    if _DEADLINE_AT is None:
+        return None
+    return _DEADLINE_AT - time.time()
+
+
+def call_timeout():
+    left = seconds_left()
+    if left is None:
+        return 30
+    return max(3.0, min(30.0, left - 1.0))
+
+
+def retry_fits():
+    left = seconds_left()
+    if left is None:
+        return True
+    return left >= 4
 
 
 def prompt_text(name):
@@ -131,7 +152,7 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None, sta
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=call_timeout()) as r:
                 data = json.load(r)
                 status = str(getattr(r, "status", 200) or 200)
             usage = data.get("usage") or {}
@@ -143,12 +164,16 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None, sta
             last_error = "HTTP %s: %s" % (e.code, e.read().decode()[:300])
             status = "HTTP %s" % e.code
             label = str(e.code)
-            if e.code in RETRY_STATUS and attempt < 3:
-                wait = 5 * (attempt + 1)
-                stats["failed"].append({"error": label, "wait_seconds": wait})
+            if e.code in RETRY_STATUS and attempt < 3 and retry_fits():
+                wait_for = 5 * (attempt + 1)
+                left = seconds_left()
+                if left is not None:
+                    wait_for = min(wait_for, max(0.0, left - 4.0))
+                stats["failed"].append({"error": label, "wait_seconds": wait_for})
                 stats["retries"] += 1
-                stats["wait_seconds"] += wait
-                time.sleep(wait)
+                stats["wait_seconds"] += wait_for
+                if wait_for:
+                    time.sleep(wait_for)
                 continue
             stats["failed"].append({"error": label, "wait_seconds": 0})
             log_ai_call(stage, used_model, status, time.time() - started)
@@ -157,12 +182,16 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None, sta
             last_error = str(e)
             status = safe_log_text("%s: %s" % (type(e).__name__, last_error))
             label = last_error
-            if attempt < 3:
-                wait = 5 * (attempt + 1)
-                stats["failed"].append({"error": label, "wait_seconds": wait})
+            if attempt < 3 and retry_fits():
+                wait_for = 5 * (attempt + 1)
+                left = seconds_left()
+                if left is not None:
+                    wait_for = min(wait_for, max(0.0, left - 4.0))
+                stats["failed"].append({"error": label, "wait_seconds": wait_for})
                 stats["retries"] += 1
-                stats["wait_seconds"] += wait
-                time.sleep(wait)
+                stats["wait_seconds"] += wait_for
+                if wait_for:
+                    time.sleep(wait_for)
                 continue
             stats["failed"].append({"error": label, "wait_seconds": 0})
             log_ai_call(stage, used_model, status, time.time() - started)
@@ -1231,7 +1260,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
             return False
         if deadline_at is None:
             return True
-        return (deadline_at - time.time()) >= 15
+        return (deadline_at - time.time()) >= 9
 
     if status != "ok":
         decision = STATUS_DECISION.get(status, "insufficient_info")
@@ -1246,6 +1275,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
         failed_attempts = []
         if skeptic_allowed():
             set_stage("skeptic")
+            skeptic_info["timing"] = "ran"
             parsed, usage, raw, stats = skeptic_call(prompt_text("skeptic.txt"), skeptic_message(
                 case, sheet, {}, decision, evidence))
             skeptic_info["raw"] = raw
@@ -1257,6 +1287,8 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
             retries = (stats or {}).get("retries", 0) or 0
             wait_seconds = (stats or {}).get("wait_seconds", 0) or 0
             failed_attempts = list((stats or {}).get("failed") or [])
+        elif use_skeptic:
+            skeptic_info["timing"] = "skipped_time"
         return {
             "decision": decision,
             "evidence": evidence,
@@ -1308,12 +1340,22 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
         "failed_attempts": [],
     }
     if work:
-        with ThreadPoolExecutor(max(1, len(work))) as pool:
+        pool = ThreadPoolExecutor(max(1, len(work)))
+        try:
             futs = [pool.submit(investigate_rule, case, sheet, rule, helpers) for rule in work]
+            timeout = None if deadline_at is None else max(0.0, deadline_at - time.time())
+            wait(futs, timeout=timeout)
             for fut in futs:
-                rid, parsed, usage, raw, stats = fut.result()
+                if not fut.done():
+                    continue
+                try:
+                    rid, parsed, usage, raw, stats = fut.result()
+                except Exception:
+                    continue
                 answers[str(rid)] = (parsed, usage, raw, stats)
                 add_stats(totals, usage, stats)
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
 
     investigators, rule_rows, decided, decision, evidence = rows_from_answers(
         work, answers, sheet, texts, problems, mismatches)
@@ -1325,6 +1367,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
 
     if skeptic_allowed():
         set_stage("skeptic")
+        skeptic_info["timing"] = "ran"
         shown = {}
         for row in rule_rows:
             key = str(row["rule"].get("_call_key") or row["rule"].get("rule_id") or "")
@@ -1353,24 +1396,41 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
             if rid in flag_by_rule and key not in seen_redo:
                 seen_redo.add(key)
                 redo_rules.append(rule)
-        if redo_rules:
-            with ThreadPoolExecutor(max(1, len(redo_rules))) as pool:
+        if redo_rules and (deadline_at is None or (deadline_at - time.time()) >= 6):
+            pool = ThreadPoolExecutor(max(1, len(redo_rules)))
+            try:
                 futs = []
+                redo_keys = []
                 for rule in redo_rules:
                     flag = flag_by_rule[str(rule.get("rule_id") or "")]
                     extra = "A reviewer found this possible mistake: %s (see %s). Re-check carefully and answer again." % (
                         flag["problem"], ", ".join(flag["doc_ids"]) or "the documents")
                     futs.append(pool.submit(investigate_rule, case, sheet, rule, helpers, extra))
-                for fut in futs:
-                    rid, parsed, usage, raw, stats = fut.result()
-                    answers[str(rid)] = (parsed, usage, raw, stats)
+                    redo_keys.append(str(rule.get("rule_id") or ""))
+                timeout = None if deadline_at is None else max(0.0, deadline_at - time.time())
+                wait(futs, timeout=timeout)
+                finished = []
+                for fut, rid in zip(futs, redo_keys):
+                    if not fut.done():
+                        continue
+                    try:
+                        key, parsed, usage, raw, stats = fut.result()
+                    except Exception:
+                        continue
+                    answers[str(key)] = (parsed, usage, raw, stats)
                     add_stats(totals, usage, stats)
-            skeptic_info["redone"] = [str(rule.get("rule_id") or "") for rule in redo_rules]
-            problems[:] = []
-            mismatches[:] = []
-            investigators, rule_rows, decided, decision, evidence = rows_from_answers(
-                work, answers, sheet, texts, problems, mismatches)
-            evidence = finalize_evidence(evidence, sheet, decision, decided, texts, documents)
+                    finished.append(rid)
+            finally:
+                pool.shutdown(wait=False, cancel_futures=True)
+            if finished:
+                skeptic_info["redone"] = finished
+                problems[:] = []
+                mismatches[:] = []
+                investigators, rule_rows, decided, decision, evidence = rows_from_answers(
+                    work, answers, sheet, texts, problems, mismatches)
+                evidence = finalize_evidence(evidence, sheet, decision, decided, texts, documents)
+    elif use_skeptic:
+        skeptic_info["timing"] = "skipped_time"
 
     return {
         "decision": decision,
@@ -1596,28 +1656,35 @@ def build_steps(case, sheet, result):
     return {"requirements": requirements, "labels": labels}
 
 
-def run_case(case, show_steps=False, deadline_seconds=50):
+def run_case(case, show_steps=False, deadline_seconds=24):
+    global _DEADLINE_AT
     started = time.time()
     deadline_at = started + float(deadline_seconds)
-    cleaned = case_input(case)
-    wrapped = {"input": cleaned}
-    set_stage("policy")
-    sheet, usage, raw, stats = policy_call(cleaned)
-    if not isinstance(sheet, dict) or "_error" in sheet:
-        raise RuntimeError("policy agent failed")
-    if time.time() > deadline_at:
-        raise TimeoutError("deadline passed")
-    set_stage("investigators")
-    result = decide_case(wrapped, sheet, use_skeptic=True, deadline_at=deadline_at)
-    if time.time() > deadline_at:
-        raise TimeoutError("deadline passed")
-    set_stage("final")
-    out = {
-        "case_id": cleaned.get("case_id") if cleaned.get("case_id") is not None else "",
-        "decision": result["decision"],
-        "evidence": result["evidence"],
-        "sheet": sheet,
-    }
-    if show_steps:
-        out["steps"] = build_steps(wrapped, sheet, result)
-    return out
+    _DEADLINE_AT = deadline_at
+    skeptic_timing = "skipped_time"
+    redos = 0
+    try:
+        cleaned = case_input(case)
+        wrapped = {"input": cleaned}
+        set_stage("policy")
+        sheet, usage, raw, stats = policy_call(cleaned)
+        if not isinstance(sheet, dict) or "_error" in sheet:
+            raise RuntimeError("policy agent failed")
+        set_stage("investigators")
+        result = decide_case(wrapped, sheet, use_skeptic=True, deadline_at=deadline_at)
+        skeptic_timing = ((result.get("skeptic") or {}).get("timing")) or "skipped_time"
+        redos = len((result.get("skeptic") or {}).get("redone") or [])
+        set_stage("final")
+        out = {
+            "case_id": cleaned.get("case_id") if cleaned.get("case_id") is not None else "",
+            "decision": result["decision"],
+            "evidence": result["evidence"],
+            "sheet": sheet,
+        }
+        if show_steps:
+            out["steps"] = build_steps(wrapped, sheet, result)
+        return out
+    finally:
+        print(hide_secrets("case done seconds=%.2f skeptic=%s redos=%d" % (
+            time.time() - started, skeptic_timing, redos)))
+        _DEADLINE_AT = None
