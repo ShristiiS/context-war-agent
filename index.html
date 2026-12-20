@@ -581,6 +581,44 @@
     #stu-btn.stu-ask-again .stu-btn-arrow,
     #stu-btn.stu-checking .stu-btn-arrow { display: none; }
 
+    .stu-spin {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: stu-rotate 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    #stu-btn.stu-checking .stu-spin { display: inline-block; }
+
+    #stu-wait {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--navy);
+    }
+
+    .stu-wait-spin {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #d6dae5;
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: stu-rotate 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes stu-rotate {
+      to { transform: rotate(360deg); }
+    }
+
     .stu-inner-tabs {
       display: inline-flex;
       background: #f1f4f9;
@@ -1225,7 +1263,7 @@
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 5 6.1v5.4c0 4.5 2.9 7.8 7 9.3 4.1-1.5 7-4.8 7-9.3V6.1L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             <span>You can only check your own eligibility.</span>
           </div>
-          <button type="button" class="btn primary" id="stu-btn"><span id="stu-btn-label">Check eligibility</span><svg class="stu-btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="btn primary" id="stu-btn"><span class="stu-spin"></span><span id="stu-btn-label">Check eligibility</span><svg class="stu-btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         </div>
         <div id="stu-history-view" hidden>
@@ -1247,6 +1285,7 @@
           <div class="stu-history-empty" id="stu-history-empty" hidden></div>
         </div>
       </div>
+      <div id="stu-wait" hidden><span class="stu-wait-spin"></span>Checking your eligibility… usually 10–20 seconds</div>
       <div class="card" id="stu-result" hidden></div>
     </section>
     <section id="tab-api" role="tabpanel" hidden>
@@ -1508,6 +1547,11 @@
       showTab(role === "student" ? "student" : "university");
       if (role === "student") {
         fillStudentIdentity();
+        docs = loadDocs();
+        fillDriveSelect();
+        resetStudentForm();
+        stuResultOpen = false;
+        stuResult.hidden = true;
         historyOpenKey = "";
         showStuInnerTab("check");
         renderStudentHistory();
@@ -1516,6 +1560,11 @@
 
     function signOut() {
       writeSession(null, "");
+      resetStudentForm();
+      stuResultOpen = false;
+      stuResult.hidden = true;
+      const waitEl = document.getElementById("stu-wait");
+      if (waitEl) waitEl.hidden = true;
       showLanding();
     }
 
@@ -1747,6 +1796,12 @@
         select.appendChild(empty);
         return;
       }
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      placeholder.textContent = "Choose company & role";
+      select.appendChild(placeholder);
       labels.forEach(function (label) {
         const opt = document.createElement("option");
         opt.value = label;
@@ -2030,6 +2085,8 @@
     const stuLock = document.getElementById("stu-lock");
     const stuResult = document.getElementById("stu-result");
     const stuBtnLabel = document.getElementById("stu-btn-label");
+    const stuWait = document.getElementById("stu-wait");
+    let stuCheckTimer = null;
     const stuTabCheck = document.getElementById("stu-tab-check");
     const stuTabHistory = document.getElementById("stu-tab-history");
     const stuCheckView = document.getElementById("stu-check-view");
@@ -2058,6 +2115,11 @@
     }
 
     function setStuCheckButton() {
+      if (stuCheckTimer) {
+        clearInterval(stuCheckTimer);
+        stuCheckTimer = null;
+      }
+      if (stuWait) stuWait.hidden = true;
       stuMode = "check";
       stuBtn.disabled = false;
       stuBtn.className = "btn primary";
@@ -2065,6 +2127,11 @@
     }
 
     function setStuResetButton() {
+      if (stuCheckTimer) {
+        clearInterval(stuCheckTimer);
+        stuCheckTimer = null;
+      }
+      if (stuWait) stuWait.hidden = true;
       stuMode = "reset";
       stuBtn.disabled = false;
       stuBtn.className = "btn stu-ask-again";
@@ -2479,7 +2546,14 @@
 
       stuBtn.disabled = true;
       stuBtn.className = "btn primary stu-checking";
-      stuBtnLabel.textContent = "Checking…";
+      let stuCheckSeconds = 0;
+      stuBtnLabel.textContent = "Checking… 0s";
+      if (stuCheckTimer) clearInterval(stuCheckTimer);
+      stuCheckTimer = setInterval(function () {
+        stuCheckSeconds += 1;
+        stuBtnLabel.textContent = "Checking… " + stuCheckSeconds + "s";
+      }, 1000);
+      if (stuWait) stuWait.hidden = false;
 
       function privacyFailed() {
         setStuError("Couldn't run the privacy check. Please try again.");
