@@ -256,5 +256,5 @@ All names and records are fictional. API keys live only in Vercel environment va
 
 ## 12. Submission
 
-- **Deployed commit:** `FILL_IN_COMMIT_ID`
+- **Deployed commit:** `- **Deployed commit:** `f29a340` (any later commit changes README only, no code)`
 - Submitted: 20 Dec 2026
