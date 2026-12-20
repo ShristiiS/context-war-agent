@@ -132,9 +132,11 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         key_present = False
         model = "missing"
+        key = ""
         try:
             from agent.pipeline import KEY, MODEL
-            key_present = bool(KEY)
+            key = KEY or ""
+            key_present = bool(key)
             model = MODEL or "missing"
         except Exception:
             def _clean(value):
@@ -144,13 +146,18 @@ class handler(BaseHTTPRequestHandler):
                     prev = text
                     text = text.strip().strip('"').strip("'")
                 return text
-            key_present = bool(_clean(os.environ.get("ANTHROPIC_API_KEY")))
+            key = _clean(os.environ.get("ANTHROPIC_API_KEY"))
+            key_present = bool(key)
             model = _clean(os.environ.get("ANTHROPIC_MODEL")) or "missing"
+        key_has_bad_chars = any(ch in " \t\r\n" or ord(ch) > 127 for ch in key)
         self._send(200, {
             "ok": True,
             "service": "context-war",
             "key_present": key_present,
             "model": model,
+            "key_length": len(key),
+            "key_start": key[:7],
+            "key_has_bad_chars": key_has_bad_chars,
         })
 
     def do_POST(self):
