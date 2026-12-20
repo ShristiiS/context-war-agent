@@ -28,6 +28,28 @@ STATUS_DECISION = {
 CALC_OK = re.compile(r"^[0-9.+\-*/() ]+$")
 NUM_OPS = {">=", ">", "<=", "<", "=", "==", "!="}
 _PROMPTS = {}
+_STAGE = "final"
+
+
+def set_stage(name):
+    global _STAGE
+    _STAGE = name
+
+
+def current_stage():
+    return _STAGE
+
+
+def safe_log_text(text):
+    text = str(text or "")
+    if KEY:
+        text = text.replace(KEY, "[redacted]")
+    return text[:300]
+
+
+def log_ai_call(stage, model, status, seconds):
+    print("AI call stage=%s model=%s status=%s seconds=%.2f" % (
+        stage, model or "missing", status, seconds))
 
 
 def prompt_text(name):
@@ -64,11 +86,15 @@ def extract_text(data):
     return "".join(parts)
 
 
-def call(system, user_content, model=None, max_tokens=4000, extra_body=None):
-    if not KEY or not (model or MODEL):
+def call(system, user_content, model=None, max_tokens=4000, extra_body=None, stage=None):
+    started = time.time()
+    used_model = model or MODEL
+    stage = stage or current_stage()
+    if not KEY or not used_model:
+        log_ai_call(stage, used_model, "missing API settings", time.time() - started)
         return {"_error": "missing API settings"}, {}, "", {"calls": 0, "retries": 0, "wait_seconds": 0.0, "failed": []}
     body = {
-        "model": model or MODEL,
+        "model": used_model,
         "max_tokens": max_tokens,
         "system": system,
         "messages": [{"role": "user", "content": user_content}],
@@ -79,6 +105,7 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None):
     last_error = "unknown error"
     raw = ""
     stats = {"calls": 1, "retries": 0, "wait_seconds": 0.0, "failed": []}
+    status = "unknown error"
     for attempt in range(4):
         req = urllib.request.Request(
             "https://api.anthropic.com/v1/messages",
@@ -92,11 +119,15 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.load(r)
+                status = str(getattr(r, "status", 200) or 200)
             usage = data.get("usage") or {}
             raw = extract_text(data)
-            return parse_model_json(raw), usage, raw, stats
+            parsed = parse_model_json(raw)
+            log_ai_call(stage, used_model, status, time.time() - started)
+            return parsed, usage, raw, stats
         except urllib.error.HTTPError as e:
             last_error = "HTTP %s: %s" % (e.code, e.read().decode()[:300])
+            status = "HTTP %s" % e.code
             label = str(e.code)
             if e.code in RETRY_STATUS and attempt < 3:
                 wait = 5 * (attempt + 1)
@@ -106,9 +137,11 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None):
                 time.sleep(wait)
                 continue
             stats["failed"].append({"error": label, "wait_seconds": 0})
+            log_ai_call(stage, used_model, status, time.time() - started)
             return {"_error": last_error}, usage, raw, stats
         except Exception as e:
             last_error = str(e)
+            status = safe_log_text("%s: %s" % (type(e).__name__, last_error))
             label = last_error
             if attempt < 3:
                 wait = 5 * (attempt + 1)
@@ -118,7 +151,9 @@ def call(system, user_content, model=None, max_tokens=4000, extra_body=None):
                 time.sleep(wait)
                 continue
             stats["failed"].append({"error": label, "wait_seconds": 0})
+            log_ai_call(stage, used_model, status, time.time() - started)
             return {"_error": last_error}, usage, raw, stats
+    log_ai_call(stage, used_model, status, time.time() - started)
     return {"_error": last_error}, usage, raw, stats
 
 
@@ -131,7 +166,7 @@ def skeptic_call(system, user_content):
             "output_config": {"effort": SKEPTIC_EFFORT},
         }
         max_tokens = 16000
-    return call(system, user_content, model=SKEPTIC_MODEL or MODEL, max_tokens=max_tokens, extra_body=extra)
+    return call(system, user_content, model=SKEPTIC_MODEL or MODEL, max_tokens=max_tokens, extra_body=extra, stage="skeptic")
 
 
 def policy_call(inp):
@@ -139,7 +174,7 @@ def policy_call(inp):
         "question": (inp or {}).get("question") or "",
         "documents": (inp or {}).get("documents") or [],
     }, ensure_ascii=False)
-    parsed, usage, raw, stats = call(prompt_text("policy_agent.txt"), content)
+    parsed, usage, raw, stats = call(prompt_text("policy_agent.txt"), content, stage="policy")
     return parsed, usage, raw, stats
 
 
@@ -860,7 +895,7 @@ def investigate_rule(case, sheet, rule, helpers, extra_line=None):
     content = user_message(case["input"]["question"], sheet, rule, helpers, case["input"]["documents"])
     if extra_line:
         content = content + "\n" + extra_line
-    parsed, usage, raw, stats = call(prompt_text("investigator.txt"), content)
+    parsed, usage, raw, stats = call(prompt_text("investigator.txt"), content, stage="investigators")
     return rule.get("_call_key") or rule.get("rule_id"), parsed, usage, raw, stats
 
 
@@ -1059,6 +1094,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
         wait_seconds = 0.0
         failed_attempts = []
         if skeptic_allowed():
+            set_stage("skeptic")
             parsed, usage, raw, stats = skeptic_call(prompt_text("skeptic.txt"), skeptic_message(
                 case, sheet, {}, decision, evidence))
             skeptic_info["raw"] = raw
@@ -1137,6 +1173,7 @@ def decide_case(case, sheet, use_skeptic=False, deadline_at=None):
     skeptic_usage = {"input_tokens": 0, "output_tokens": 0}
 
     if skeptic_allowed():
+        set_stage("skeptic")
         shown = {}
         for row in rule_rows:
             key = str(row["rule"].get("_call_key") or row["rule"].get("rule_id") or "")
@@ -1338,14 +1375,17 @@ def run_case(case, show_steps=False, deadline_seconds=50):
     deadline_at = started + float(deadline_seconds)
     cleaned = case_input(case)
     wrapped = {"input": cleaned}
+    set_stage("policy")
     sheet, usage, raw, stats = policy_call(cleaned)
     if not isinstance(sheet, dict) or "_error" in sheet:
         raise RuntimeError("policy agent failed")
     if time.time() > deadline_at:
         raise TimeoutError("deadline passed")
+    set_stage("investigators")
     result = decide_case(wrapped, sheet, use_skeptic=True, deadline_at=deadline_at)
     if time.time() > deadline_at:
         raise TimeoutError("deadline passed")
+    set_stage("final")
     out = {
         "case_id": cleaned.get("case_id") if cleaned.get("case_id") is not None else "",
         "decision": result["decision"],

@@ -72,6 +72,22 @@ def guard_evidence(evidence, documents, sheet):
     return []
 
 
+def log_fallback(exc):
+    stage = "final"
+    try:
+        from agent.pipeline import current_stage, safe_log_text
+        stage = current_stage() or "final"
+        message = safe_log_text(exc)
+    except Exception:
+        message = str(exc)[:300]
+        key = os.environ.get("ANTHROPIC_API_KEY") or ""
+        if key:
+            message = message.replace(key, "[redacted]")
+    if stage not in ("policy", "investigators", "skeptic", "final"):
+        stage = "final"
+    print("fallback stage=%s  %s: %s" % (stage, type(exc).__name__, message[:300]))
+
+
 def fallback_payload(case_id, documents, sheet=None):
     return {
         "case_id": case_id,
@@ -101,7 +117,21 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        self._send(200, {"ok": True, "service": "context-war"})
+        key_present = False
+        model = "missing"
+        try:
+            from agent.pipeline import KEY, MODEL
+            key_present = bool(KEY)
+            model = MODEL or "missing"
+        except Exception:
+            key_present = bool(os.environ.get("ANTHROPIC_API_KEY"))
+            model = os.environ.get("ANTHROPIC_MODEL") or "missing"
+        self._send(200, {
+            "ok": True,
+            "service": "context-war",
+            "key_present": key_present,
+            "model": model,
+        })
 
     def do_POST(self):
         started = time.time()
@@ -151,17 +181,19 @@ class handler(BaseHTTPRequestHandler):
                 }
                 if show_steps and isinstance(result.get("steps"), dict):
                     payload["steps"] = result["steps"]
-            except Exception:
+            except Exception as e:
                 fallback = True
                 payload = fallback_payload(case_id, documents, sheet)
                 decision = payload["decision"]
                 evidence = payload["evidence"]
+                log_fallback(e)
             self._send(200, payload)
-        except Exception:
+        except Exception as e:
             fallback = True
             payload = fallback_payload(case_id, documents, None)
             decision = payload["decision"]
             evidence = payload["evidence"]
+            log_fallback(e)
             try:
                 self._send(200, payload)
             except Exception:
