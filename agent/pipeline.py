@@ -447,6 +447,49 @@ def candidate_outcome(cand):
     return "unclear"
 
 
+def conflict_values(answer):
+    values = []
+    found = False
+    for cand in as_list((answer or {}).get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        if str(cand.get("status") or "") != "conflict":
+            continue
+        found = True
+        values.extend(v for v in as_list(cand.get("values")) if isinstance(v, dict))
+    return found, values
+
+
+def closest_to_failing(items, rule):
+    if not items:
+        return None
+    op = str((rule or {}).get("operator") or "")
+    numbered = []
+    for item in items:
+        num = value_number(item)
+        if num is not None:
+            numbered.append((item, num))
+    if numbered and op in (">=", ">"):
+        return min(numbered, key=lambda pair: pair[1])[0]
+    if numbered and op in ("<=", "<"):
+        return max(numbered, key=lambda pair: pair[1])[0]
+    return items[0]
+
+
+def resolved_conflict(answer, rule):
+    found, values = conflict_values(answer)
+    if not found or not values:
+        return None
+    verdicts = [str(v.get("verdict") or "") for v in values]
+    if any(v not in ("pass", "fail") for v in verdicts):
+        return None
+    if all(v == "pass" for v in verdicts):
+        return "pass", closest_to_failing(values, rule)
+    if all(v == "fail" for v in verdicts):
+        return "fail", values[0]
+    return None
+
+
 def rule_outcome(answer):
     if not isinstance(answer, dict) or "_error" in answer:
         return "unclear"
@@ -759,6 +802,11 @@ def row_evidence_parts(row):
     rule = row.get("rule") or {}
     answer = row.get("answer")
     policy, waivers = split_rule_sources([rule])
+    resolved = resolved_conflict(answer, rule)
+    if resolved and outcome in ("pass", "fail"):
+        item = resolved[1] or {}
+        records = value_cite_ids(item, include_also=False)
+        return policy, waivers, records
     if outcome == "missing":
         return policy, waivers, gap_ids(answer)
     if outcome == "fail":
@@ -1202,6 +1250,14 @@ def investigator_record_ids(row):
 
 def decide_from_rows(rule_rows, sheet, texts):
     decided = effective_rows(rule_rows)
+    for row in decided:
+        resolved = resolved_conflict(row.get("answer"), row.get("rule"))
+        if not resolved:
+            continue
+        kind, item = resolved
+        rid = str((row.get("rule") or {}).get("rule_id") or "")
+        record = "" if not isinstance(item, dict) else str(item.get("source_id") or "")
+        print(hide_secrets("conflict resolved: %s all_%s -> %s" % (rid, kind, record)))
     if any(row["outcome"] == "fail" for row in decided):
         decision = "ineligible"
     elif any(row["outcome"] != "pass" for row in decided):
