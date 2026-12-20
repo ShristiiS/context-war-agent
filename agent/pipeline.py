@@ -1436,6 +1436,83 @@ def ui_status(outcome):
     return "conflict"
 
 
+def format_step_value(value, unit):
+    if value in (None, ""):
+        return ""
+    text = str(value).strip()
+    if not text or text.lower() == "null":
+        return ""
+    unit_text = "" if unit in (None, "") else str(unit).strip()
+    if not unit_text or unit_text.lower() == "null":
+        return text
+    if text.endswith(unit_text):
+        return text
+    if unit_text == "%" or unit_text.startswith("%"):
+        return text + unit_text
+    return text + " " + unit_text
+
+
+def calc_step_value(item):
+    calc = (item or {}).get("calc")
+    if calc in (None, "", "null"):
+        return ""
+    number = safe_calc(calc)
+    if number is None:
+        return ""
+    return format_step_value("%.2f" % round(number + 0.0, 2), (item or {}).get("unit"))
+
+
+def found_step_values(answer):
+    shown = []
+    pending = False
+    missing = False
+    for cand in as_list((answer or {}).get("candidates")):
+        if not isinstance(cand, dict):
+            continue
+        status = str(cand.get("status") or "").strip().lower()
+        if status == "pending":
+            pending = True
+        elif status == "missing":
+            missing = True
+        for item in as_list(cand.get("values")):
+            if not isinstance(item, dict):
+                continue
+            text = format_step_value(item.get("value"), item.get("unit"))
+            if not text:
+                text = calc_step_value(item)
+            if text and text not in shown:
+                shown.append(text)
+    return shown, pending, missing
+
+
+def requirement_step_value(rows):
+    notes = ""
+    if rows:
+        notes = str((rows[0].get("answer") or {}).get("notes") or "")
+    fallback = first_sentence(notes)[:80]
+    if rows and all(row.get("outcome") == "skipped" or row.get("applies") == "no" for row in rows):
+        return "Waived"
+    shown = []
+    pending = False
+    missing = False
+    for row in rows or []:
+        values, row_pending, row_missing = found_step_values(row.get("answer"))
+        pending = pending or row_pending
+        missing = missing or row_missing
+        for text in values:
+            if text not in shown:
+                shown.append(text)
+    if len(shown) >= 2:
+        return " vs ".join(shown)
+    if len(shown) == 1:
+        return shown[0]
+    if pending:
+        return "Pending"
+    if missing:
+        return "Not found"
+    return fallback
+
+
 def sheet_source_ids(sheet):
     ids = []
     for rule in as_list((sheet or {}).get("rules")):
@@ -1476,7 +1553,6 @@ def build_steps(case, sheet, result):
         rid = str(rule.get("rule_id") or "")
         rows = by_rule.get(rid) or []
         outcome = "unclear"
-        notes = ""
         source_ids = list(rule_source_ids(rule))
         if rows:
             outcomes = [r.get("outcome") for r in rows]
@@ -1488,7 +1564,6 @@ def build_steps(case, sheet, result):
                 outcome = next(o for o in outcomes if o not in ("pass", "skipped"))
             else:
                 outcome = "pass"
-            notes = str((rows[0].get("answer") or {}).get("notes") or "")
             for row in rows:
                 for cand in as_list((row.get("answer") or {}).get("candidates")):
                     if not isinstance(cand, dict):
@@ -1501,7 +1576,7 @@ def build_steps(case, sheet, result):
         plain = collapse(rule.get("check") or rule.get("what") or rid)
         requirements.append({
             "requirement": plain,
-            "value": first_sentence(notes),
+            "value": requirement_step_value(rows),
             "status": ui_status(outcome),
             "source_ids": source_ids,
         })
