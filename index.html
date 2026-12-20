@@ -295,8 +295,8 @@
 
     .toast {
       position: fixed;
-      right: 24px;
-      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
       border-radius: 10px;
       padding: 12px 16px;
       font-size: 14px;
@@ -309,7 +309,18 @@
       z-index: 30;
     }
 
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; pointer-events: auto; }
+
+    .toast-close {
+      appearance: none;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 10px;
+    }
 
     .toast.success { background: #ecfdf3; color: #067647; border-color: #abefc6; }
     .toast.warning { background: #fffaeb; color: #b54708; border-color: #fedf89; }
@@ -343,11 +354,16 @@
 
     .docs-table th:nth-child(3),
     .docs-table th:nth-child(4),
+    .docs-table th:nth-child(5),
     .docs-table td:nth-child(3),
-    .docs-table td:nth-child(4) {
+    .docs-table td:nth-child(4),
+    .docs-table td:nth-child(5) {
       white-space: nowrap;
       width: 1%;
     }
+
+    .docs-table tr.doc-new { background: #ecfdf3; }
+    .docs-table tr.doc-new td.id { color: #067647; }
 
     .docs-table-wrap { overflow-x: auto; }
 
@@ -398,7 +414,11 @@
       cursor: pointer;
     }
 
-    .btn-remove:hover { color: #b42318; }
+    .btn-remove svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
 
     .empty-row td {
       color: var(--muted);
@@ -1206,7 +1226,8 @@
                 <th>ID</th>
                 <th>Document</th>
                 <th>Agent's label</th>
-                <th>Added via</th>
+                <th>Added at</th>
+                <th>Added on</th>
                 <th>Remove</th>
               </tr>
             </thead>
@@ -1715,18 +1736,38 @@
     let toastEl = null;
     let toastTimer = null;
 
+    function hideToast() {
+      if (!toastEl) return;
+      toastEl.classList.remove("show");
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+    }
+
     function showToast(message, kind) {
       if (!toastEl) {
         toastEl = document.createElement("div");
         toastEl.className = "toast";
         document.body.appendChild(toastEl);
       }
+      const header = document.querySelector("header");
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+      toastEl.style.top = (headerBottom < 0 ? 12 : headerBottom + 12) + "px";
       toastEl.className = "toast " + (kind || "success") + " show";
-      toastEl.textContent = message;
+      while (toastEl.firstChild) toastEl.removeChild(toastEl.firstChild);
+      const text = document.createElement("span");
+      text.textContent = message;
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "toast-close";
+      closeBtn.setAttribute("aria-label", "Close");
+      closeBtn.textContent = "×";
+      closeBtn.addEventListener("click", hideToast);
+      toastEl.appendChild(text);
+      toastEl.appendChild(closeBtn);
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () {
-        toastEl.classList.remove("show");
-      }, 3000);
+      toastTimer = setTimeout(hideToast, 30000);
     }
 
     function normText(t) {
@@ -1811,6 +1852,29 @@
       if (current && seen[current]) select.value = current;
     }
 
+    function formatAddedOn(ts) {
+      return new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function formatAddedTooltip(ts) {
+      const date = new Date(ts);
+      const day = formatAddedOn(ts);
+      const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+      return day + ", " + time;
+    }
+
+    function formatAddedAt(ts) {
+      const age = Date.now() - ts;
+      if (age < 60000) return "Just now";
+      const mins = Math.floor(age / 60000);
+      if (mins < 60) return mins + " min ago";
+      const hrs = Math.floor(age / 3600000);
+      if (hrs < 24) return hrs === 1 ? "1 hr ago" : hrs + " hrs ago";
+      const days = Math.floor(age / 86400000);
+      if (days < 7) return days === 1 ? "1 day ago" : days + " days ago";
+      return formatAddedOn(ts);
+    }
+
     function renderDocs() {
       fillDriveSelect();
       docsCount.textContent = "(" + docs.length + ")";
@@ -1820,7 +1884,7 @@
         const tr = document.createElement("tr");
         tr.className = "empty-row";
         const td = document.createElement("td");
-        td.colSpan = 5;
+        td.colSpan = 6;
         td.textContent = "No documents yet. Upload a file or paste documents above.";
         tr.appendChild(td);
         docsBody.appendChild(tr);
@@ -1829,6 +1893,8 @@
 
       docs.forEach(function (doc, index) {
         const tr = document.createElement("tr");
+        const addedAt = doc && typeof doc.addedAt === "number" ? doc.addedAt : null;
+        if (addedAt != null && Date.now() - addedAt < 60000) tr.className = "doc-new";
 
         const idTd = document.createElement("td");
         idTd.className = "id";
@@ -1854,25 +1920,61 @@
         }
         tr.appendChild(labelTd);
 
-        const viaTd = document.createElement("td");
-        viaTd.textContent = doc.via != null ? String(doc.via) : "";
-        tr.appendChild(viaTd);
+        const addedAtTd = document.createElement("td");
+        const addedOnTd = document.createElement("td");
+        if (addedAt == null) {
+          addedAtTd.textContent = "Earlier";
+          addedOnTd.textContent = "–";
+        } else {
+          const tip = formatAddedTooltip(addedAt);
+          addedAtTd.textContent = formatAddedAt(addedAt);
+          addedOnTd.textContent = formatAddedOn(addedAt);
+          addedAtTd.title = tip;
+          addedOnTd.title = tip;
+        }
+        tr.appendChild(addedAtTd);
+        tr.appendChild(addedOnTd);
 
         const removeTd = document.createElement("td");
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
         removeBtn.className = "btn-remove";
-        removeBtn.textContent = "Remove";
+        const removeId = doc.id != null ? String(doc.id) : "";
+        removeBtn.setAttribute("aria-label", "Remove " + removeId);
+        removeBtn.title = "Remove";
+        removeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         removeBtn.addEventListener("click", function () {
           docs.splice(index, 1);
           saveDocs(docs);
           renderDocs();
+          showToast("Removed " + removeId, "success");
         });
         removeTd.appendChild(removeBtn);
         tr.appendChild(removeTd);
 
         docsBody.appendChild(tr);
       });
+      scheduleDocNewRefresh();
+    }
+
+    let docNewTimer = null;
+
+    function scheduleDocNewRefresh() {
+      if (docNewTimer) {
+        clearTimeout(docNewTimer);
+        docNewTimer = null;
+      }
+      let soonest = null;
+      docs.forEach(function (doc) {
+        if (!doc || typeof doc.addedAt !== "number") return;
+        const left = 60000 - (Date.now() - doc.addedAt);
+        if (left > 0 && (soonest == null || left < soonest)) soonest = left;
+      });
+      if (soonest != null) {
+        docNewTimer = setTimeout(function () {
+          renderDocs();
+        }, soonest + 20);
+      }
     }
 
     function parseJsonDocuments(raw) {
@@ -1962,7 +2064,7 @@
           continue;
         }
         const id = resolveId(items[i].id);
-        docs.push({ id: id, text: items[i].text, label: "", via: via });
+        docs.push({ id: id, text: items[i].text, label: "", via: via, addedAt: Date.now() });
         added += 1;
       }
       if (added > 0) {
@@ -2752,6 +2854,9 @@
 
     docs = loadDocs();
     renderDocs();
+    setInterval(function () {
+      renderDocs();
+    }, 30000);
     fillApiFromDocs();
 
     const saved = readSession();
