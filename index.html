@@ -802,11 +802,17 @@
     <div class="card signin-card">
       <h2>Student sign-in</h2>
       <p>Sign in to check your eligibility.</p>
-      <label for="stu-user">Username</label>
-      <input id="stu-user" type="text" autocomplete="username">
+      <label for="stu-first">First name *</label>
+      <input id="stu-first" type="text" autocomplete="given-name">
+      <label for="stu-middle">Middle name (optional)</label>
+      <input id="stu-middle" type="text" autocomplete="additional-name">
+      <label for="stu-last">Last name *</label>
+      <input id="stu-last" type="text" autocomplete="family-name">
+      <label for="stu-rollno">Roll / registration number *</label>
+      <input id="stu-rollno" type="text">
       <label for="stu-pass">Password</label>
       <input id="stu-pass" type="password" autocomplete="current-password">
-      <p class="signin-note">Demo: any username and password work.</p>
+      <p class="signin-note">Demo sign-in: any password works. You can only check your own eligibility.</p>
       <div class="err" id="stu-signin-err"></div>
       <div class="signin-actions">
         <button type="button" class="btn" id="stu-back">← Back</button>
@@ -883,11 +889,11 @@
         <div class="stu-fields">
           <div>
             <label for="stu-name">Full name</label>
-            <input id="stu-name" type="text">
+            <input id="stu-name" type="text" readonly>
           </div>
           <div>
             <label for="stu-roll">Roll number</label>
-            <input id="stu-roll" type="text">
+            <input id="stu-roll" type="text" readonly>
           </div>
           <div>
             <label for="stu-company">Company &amp; role</label>
@@ -1007,7 +1013,10 @@
     const signOutBtn = document.getElementById("sign-out");
     const uniPass = document.getElementById("uni-pass");
     const uniErr = document.getElementById("uni-err");
-    const stuUser = document.getElementById("stu-user");
+    const stuFirst = document.getElementById("stu-first");
+    const stuMiddle = document.getElementById("stu-middle");
+    const stuLast = document.getElementById("stu-last");
+    const stuRollNo = document.getElementById("stu-rollno");
     const stuPass = document.getElementById("stu-pass");
     const stuSigninErr = document.getElementById("stu-signin-err");
     let currentRole = null;
@@ -1023,6 +1032,44 @@
       }
     }
 
+    function readStudent() {
+      try {
+        const raw = sessionStorage.getItem("cw_student");
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== "object") return null;
+        return {
+          first: data.first != null ? String(data.first).trim() : "",
+          middle: data.middle != null ? String(data.middle).trim() : "",
+          last: data.last != null ? String(data.last).trim() : "",
+          roll: data.roll != null ? String(data.roll).trim() : ""
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeStudent(student) {
+      try {
+        if (student) sessionStorage.setItem("cw_student", JSON.stringify(student));
+        else sessionStorage.removeItem("cw_student");
+      } catch (e) {}
+    }
+
+    function studentFullName(student) {
+      if (!student) return "";
+      return [student.first, student.middle, student.last].filter(function (part) {
+        return !!part;
+      }).join(" ");
+    }
+
+    function studentHeader(student) {
+      const name = studentFullName(student);
+      const roll = student && student.roll ? student.roll : "";
+      if (name && roll) return name + " · " + roll;
+      return name || roll;
+    }
+
     function writeSession(role, user) {
       try {
         if (role) {
@@ -1032,6 +1079,7 @@
         } else {
           sessionStorage.removeItem("cw_role");
           sessionStorage.removeItem("cw_user");
+          sessionStorage.removeItem("cw_student");
         }
       } catch (e) {}
     }
@@ -1081,10 +1129,27 @@
         uniErr.textContent = "";
         uniPass.focus();
       } else {
-        stuUser.value = "";
+        stuFirst.value = "";
+        stuMiddle.value = "";
+        stuLast.value = "";
+        stuRollNo.value = "";
         stuPass.value = "";
         stuSigninErr.textContent = "";
-        stuUser.focus();
+        stuFirst.focus();
+      }
+    }
+
+    function fillStudentIdentity() {
+      const student = readStudent();
+      const nameEl = document.getElementById("stu-name");
+      const rollEl = document.getElementById("stu-roll");
+      if (nameEl) {
+        nameEl.value = studentFullName(student);
+        nameEl.readOnly = true;
+      }
+      if (rollEl) {
+        rollEl.value = student && student.roll ? student.roll : "";
+        rollEl.readOnly = true;
       }
     }
 
@@ -1097,9 +1162,11 @@
       tabsWrap.hidden = false;
       appMain.hidden = false;
       sessionBar.hidden = false;
-      sessionWho.textContent = role === "university" ? "University" : (user || "");
+      if (role === "university") sessionWho.textContent = "University";
+      else sessionWho.textContent = studentHeader(readStudent()) || (user || "");
       setTabVisibility(role);
       showTab(role === "student" ? "student" : "university");
+      if (role === "student") fillStudentIdentity();
     }
 
     function signOut() {
@@ -1145,34 +1212,35 @@
       }
     });
 
-    stuUser.addEventListener("input", function () {
-      stuSigninErr.textContent = "";
-    });
-    stuPass.addEventListener("input", function () {
-      stuSigninErr.textContent = "";
+    [stuFirst, stuMiddle, stuLast, stuRollNo, stuPass].forEach(function (el) {
+      el.addEventListener("input", function () {
+        stuSigninErr.textContent = "";
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitStudent();
+        }
+      });
     });
 
     function submitStudent() {
-      if (!stuUser.value.trim() || !stuPass.value) {
-        stuSigninErr.textContent = "Enter your username and password.";
+      const student = {
+        first: stuFirst.value.trim(),
+        middle: stuMiddle.value.trim(),
+        last: stuLast.value.trim(),
+        roll: stuRollNo.value.trim()
+      };
+      if (!student.first || !student.last || !student.roll) {
+        stuSigninErr.textContent = "Enter your first name, last name and roll number.";
         return;
       }
-      enterRole("student", stuUser.value.trim());
+      if (!stuPass.value) return;
+      writeStudent(student);
+      enterRole("student", studentHeader(student));
     }
 
     document.getElementById("stu-signin").addEventListener("click", submitStudent);
-    stuUser.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submitStudent();
-      }
-    });
-    stuPass.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submitStudent();
-      }
-    });
 
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("file-input");
@@ -1580,7 +1648,8 @@
 
     function setStuLocked(locked) {
       stuFields.forEach(function (el) {
-        el.readOnly = locked;
+        if (el === stuName || el === stuRoll) el.readOnly = true;
+        else el.readOnly = locked;
       });
       stuLock.textContent = locked ? "🔒 locked" : "";
     }
@@ -1650,7 +1719,26 @@
       }
     }
 
-    function renderStudentResult(response) {
+    function renderPrivacyBlock() {
+      while (stuResult.firstChild) stuResult.removeChild(stuResult.firstChild);
+      const verdict = document.createElement("div");
+      verdict.className = "verdict unknown";
+      const icon = document.createElement("div");
+      icon.className = "verdict-icon";
+      icon.textContent = "!";
+      const copy = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = "For privacy, you can only check your own eligibility";
+      const line = document.createElement("p");
+      line.textContent = "We can't provide another student's data. Ask about yourself, e.g. 'Am I eligible for this drive?'";
+      copy.appendChild(title);
+      copy.appendChild(line);
+      verdict.appendChild(icon);
+      verdict.appendChild(copy);
+      stuResult.appendChild(verdict);
+    }
+
+    function renderStudentResult(response, proof) {
       while (stuResult.firstChild) stuResult.removeChild(stuResult.firstChild);
 
       const decision = response && response.decision;
@@ -1728,28 +1816,36 @@
       evTitle.textContent = "BASED ON THESE OFFICIAL DOCUMENTS";
       stuResult.appendChild(evTitle);
 
-      const evidence = response && Array.isArray(response.evidence) ? response.evidence : [];
-      evidence.forEach(function (id) {
-        const row = document.createElement("div");
-        row.className = "evidence-row";
-        const idEl = document.createElement("span");
-        idEl.className = "evidence-id";
-        idEl.textContent = String(id);
-        const textEl = document.createElement("span");
-        const doc = findDocById(id);
-        textEl.textContent = doc && doc.text != null ? String(doc.text) : "(document not found)";
-        row.appendChild(idEl);
-        row.appendChild(textEl);
-        stuResult.appendChild(row);
-      });
+      if (proof && proof.error) {
+        const proofLine = document.createElement("p");
+        proofLine.textContent = "Proof could not be shown right now.";
+        stuResult.appendChild(proofLine);
+      } else {
+        const evidence = response && Array.isArray(response.evidence) ? response.evidence : [];
+        const allowed = proof && proof.allowed ? proof.allowed : null;
+        evidence.forEach(function (id) {
+          if (allowed && !allowed[String(id)]) return;
+          const row = document.createElement("div");
+          row.className = "evidence-row";
+          const idEl = document.createElement("span");
+          idEl.className = "evidence-id";
+          idEl.textContent = String(id);
+          const textEl = document.createElement("span");
+          const doc = findDocById(id);
+          textEl.textContent = doc && doc.text != null ? String(doc.text) : "(document not found)";
+          row.appendChild(idEl);
+          row.appendChild(textEl);
+          stuResult.appendChild(row);
+        });
+      }
 
       applyResponseLabels(response);
     }
 
     function resetStudentForm() {
-      stuFields.forEach(function (el) {
-        el.value = "";
-      });
+      stuCompany.value = "";
+      stuQuestion.value = "";
+      fillStudentIdentity();
       setStuLocked(false);
       setStuError("");
       clearStuResult();
@@ -1773,35 +1869,100 @@
       setStuLocked(true);
       const asked = stuQuestion.value.trim() || "Am I eligible?";
       const question = asked + " Student: " + name + ", roll number " + roll + ". Company and role: " + company + ".";
+      const student = readStudent() || { first: "", middle: "", last: "", roll: "" };
 
       stuBtn.disabled = true;
       stuBtn.textContent = "Checking…";
 
-      fetch("/api/context-war", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          show_steps: true,
-          case_id: "web-" + Date.now(),
-          question: question,
-          documents: docs.map(function (d) {
-            return { id: d.id, text: d.text };
-          })
-        })
-      }).then(function (res) {
-        if (!res.ok) {
-          throw new Error(res.statusText || String(res.status));
-        }
-        return res.json();
-      }).then(function (data) {
-        renderStudentResult(data || {});
-        stuResult.hidden = false;
-        setStuResetButton();
-      }).catch(function (err) {
-        const message = err && err.message ? err.message : "unknown error";
-        setStuError("Couldn't reach the checker: " + message);
+      function privacyFailed() {
+        setStuError("Couldn't run the privacy check. Please try again.");
         setStuLocked(false);
         setStuCheckButton();
+      }
+
+      function postPrivacy(privacyQuestion, documents) {
+        return fetch("/api/privacy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            student: student,
+            question: privacyQuestion,
+            documents: documents
+          })
+        }).then(function (res) {
+          return res.json().then(function (data) {
+            return data;
+          }, function () {
+            return { error: "privacy_check_failed" };
+          });
+        });
+      }
+
+      postPrivacy(asked, []).then(function (privacy) {
+        if (!privacy || privacy.error) {
+          privacyFailed();
+          return;
+        }
+        if (privacy.question === "other") {
+          renderPrivacyBlock();
+          stuResult.hidden = false;
+          setStuResetButton();
+          return;
+        }
+        if (privacy.question !== "self") {
+          privacyFailed();
+          return;
+        }
+        return fetch("/api/context-war", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            show_steps: true,
+            case_id: "web-" + Date.now(),
+            question: question,
+            documents: docs.map(function (d) {
+              return { id: d.id, text: d.text };
+            })
+          })
+        }).then(function (res) {
+          if (!res.ok) {
+            throw new Error(res.statusText || String(res.status));
+          }
+          return res.json();
+        }).then(function (data) {
+          const result = data || {};
+          const evidence = Array.isArray(result.evidence) ? result.evidence : [];
+          const proofDocs = evidence.map(function (id) {
+            const doc = findDocById(id);
+            return { id: String(id), text: doc && doc.text != null ? String(doc.text) : "" };
+          });
+          return postPrivacy(asked, proofDocs).then(function (labels) {
+            if (!labels || labels.error) {
+              renderStudentResult(result, { error: true });
+            } else {
+              const allowed = {};
+              (Array.isArray(labels.documents) ? labels.documents : []).forEach(function (item) {
+                if (!item || item.id == null) return;
+                const label = item.label != null ? String(item.label) : "";
+                if (label === "self" || label === "general") allowed[String(item.id)] = true;
+              });
+              renderStudentResult(result, { allowed: allowed });
+            }
+            stuResult.hidden = false;
+            setStuResetButton();
+          }, function () {
+            renderStudentResult(result, { error: true });
+            stuResult.hidden = false;
+            setStuResetButton();
+          });
+        }).catch(function (err) {
+          const message = err && err.message ? err.message : "unknown error";
+          setStuError("Couldn't reach the checker: " + message);
+          setStuLocked(false);
+          setStuCheckButton();
+        });
+      }).catch(function () {
+        privacyFailed();
       });
     }
 
@@ -1889,8 +2050,11 @@
     fillApiFromDocs();
 
     const saved = readSession();
+    const savedStudent = readStudent();
     if (saved.role === "university") enterRole("university", "");
-    else if (saved.role === "student" && saved.user) enterRole("student", saved.user);
+    else if (saved.role === "student" && savedStudent && savedStudent.first && savedStudent.last && savedStudent.roll) {
+      enterRole("student", studentHeader(savedStudent));
+    }
     else showLanding();
   </script>
 </body>

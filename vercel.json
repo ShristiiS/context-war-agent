@@ -3,6 +3,10 @@
     "api/context-war.py": {
       "maxDuration": 60,
       "includeFiles": "{agent/**,prompts/**}"
+    },
+    "api/privacy.py": {
+      "maxDuration": 30,
+      "includeFiles": "{agent/**,prompts/**}"
     }
   }
 }
