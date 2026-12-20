@@ -32,7 +32,7 @@ STEP 2 - Find the value the rule asks for, in OFFICIAL records only.
 
 STEP 3 - Decide the status of the value.
 - "found": one clear official value (or several that agree).
-- "pending": the official record says pending / provisional / under review / under moderation / awaited.
+- "pending": the student's OWN record marks the value as pending / provisional / under moderation / awaited.
 - "missing": no official record of this value for this student, or it is unreadable.
 - "conflict": two official records give different values and NEITHER says it replaces/corrects the other.
   A later date alone does NOT replace an earlier record. A record that says it supersedes/corrects/replaces
@@ -96,6 +96,9 @@ EXTRA RULES
 - When an official document gives a formula or conversion, APPLY it to the student's official records that
   are present, and give pass or fail. Treat the records given as complete unless an official document says
   some are missing. "unknown" is only for a fact the rule needs that NO document gives.
+- A vague notice can only make doubtful a value of the SAME kind it talks about (a grade/CGPA notice ->
+  CGPA or marks only). A count of active backlogs, a branch, a status or a date is never made doubtful by a
+  grade notice. A value that clearly FAILS the rule and is not covered by any notice stays a fail.
 
 Answer ONLY with JSON:
 {
