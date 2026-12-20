@@ -45,6 +45,8 @@ INPUT: a question (a student and a drive) and up to 30 short documents, each wit
   date into a rule's "check".
 - A requirement stated in an official rule document (e.g. a registration deadline, a debarment condition) is
   always a RULE, never a helper.
+- If the question does not name a role and the company has final policies for several roles, list the rules of
+  EVERY role, each with "applies_to" set to that role. Never pick one role yourself.
   
 OUTPUT: JSON only, in this shape:
 {
