@@ -1370,7 +1370,7 @@
     <div class="card signin-card">
       <h2>University sign-in</h2>
       <p>Enter the university passcode.</p>
-      <label for="uni-pass">Passcode</label>
+      <label for="uni-pass">Passcode *</label>
       <input id="uni-pass" type="password" autocomplete="off">
       <div class="err" id="uni-err"></div>
       <div class="signin-actions">
@@ -1392,7 +1392,7 @@
       <input id="stu-last" type="text" autocomplete="family-name">
       <label for="stu-rollno">Roll / registration number *</label>
       <input id="stu-rollno" type="text">
-      <label for="stu-pass">Password</label>
+      <label for="stu-pass">Password *</label>
       <input id="stu-pass" type="password" autocomplete="current-password">
       <p class="signin-note">Demo sign-in: any password works. You can only check your own eligibility.</p>
       <div class="err" id="stu-signin-err"></div>
@@ -1882,11 +1882,10 @@
         last: stuLast.value.trim(),
         roll: stuRollNo.value.trim()
       };
-      if (!student.first || !student.last || !student.roll) {
-        stuSigninErr.textContent = "Enter your first name, last name and roll number.";
+      if (!student.first || !student.last || !student.roll || !stuPass.value) {
+        stuSigninErr.textContent = "Enter your first name, last name, roll number and password.";
         return;
       }
-      if (!stuPass.value) return;
       writeStudent(student);
       enterRole("student", studentHeader(student));
     }
