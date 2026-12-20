@@ -677,14 +677,76 @@
     #stu-btn.stu-checking .stu-spin { display: inline-block; }
 
     #stu-wait {
+      background: #f4f5f8;
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 440px;
+      margin: 16px auto;
+    }
+
+    .stu-wait-top {
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 10px;
-      margin: 16px 0;
       font-size: 14px;
       font-weight: 500;
-      color: var(--navy);
+      color: #0b1b3f;
+    }
+
+    .stu-wait-steps {
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 10px;
+    }
+
+    .stu-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #0b1b3f;
+      padding: 4px 0;
+    }
+
+    .stu-step.waiting { color: #98a2b3; }
+
+    .stu-step.active { font-weight: 500; }
+
+    .stu-step-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #d0d5dd;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stu-step.active .stu-step-dot {
+      border-color: #0b1b3f;
+      animation: stu-step-pulse 1.4s ease-in-out infinite;
+    }
+
+    .stu-step.done .stu-step-dot {
+      background: #0b1b3f;
+      border-color: #0b1b3f;
+    }
+
+    .stu-step-dot svg {
+      width: 10px;
+      height: 10px;
+      display: none;
+    }
+
+    .stu-step.done .stu-step-dot svg { display: block; }
+
+    @keyframes stu-step-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(11, 27, 63, 0.28); }
+      50% { box-shadow: 0 0 0 4px rgba(11, 27, 63, 0); }
     }
 
     .stu-wait-spin {
@@ -1081,27 +1143,94 @@
       gap: 16px;
     }
 
+    .landing-who {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
     .role-card {
       padding: 28px 24px;
+      border-top: 3px solid #2f6bf2;
+    }
+
+    .role-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .role-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: var(--blue);
-      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #eaf1ff;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      flex-shrink: 0;
     }
 
-    .role-icon svg { width: 22px; height: 22px; display: block; }
+    .role-icon svg { width: 20px; height: 20px; display: block; }
 
-    .role-card h2 { margin: 0 0 8px; }
+    .role-card h2 { margin: 0; }
 
-    .role-card p { margin: 0 0 18px; }
+    .role-card p { margin: 0 0 10px; }
+
+    .role-ticks {
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+    }
+
+    .role-ticks li {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #344054;
+    }
+
+    .role-ticks li::before {
+      content: "✓";
+      color: #067647;
+      margin-right: 8px;
+    }
+
+    .landing-steps {
+      margin-top: 16px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      color: #0b1b3f;
+      text-align: center;
+    }
+
+    .landing-step-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .landing-step-title svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .landing-step-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #667085;
+    }
 
     .signin-wrap {
       padding: 36px 20px 48px;
@@ -1152,6 +1281,7 @@
       .api-arrow { padding: 4px 0; }
       .api-notes { grid-template-columns: 1fr; }
       .landing-grid { grid-template-columns: 1fr; }
+      .landing-steps { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1178,22 +1308,60 @@
   </header>
 
   <div class="wrap landing" id="landing">
+    <p class="landing-who">Who are you?</p>
     <div class="landing-grid">
       <div class="card role-card">
-        <div class="role-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V9l8-5 8 5v11" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="#fff" stroke-width="1.8"/></svg>
+        <div class="role-head">
+          <div class="role-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V9l8-5 8 5v11" stroke="#2f6bf2" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="#2f6bf2" stroke-width="1.8"/></svg>
+          </div>
+          <h2>University</h2>
         </div>
-        <h2>University</h2>
-        <p>Upload and manage the placement office's documents.</p>
+        <p>Manage the placement office's official documents.</p>
+        <ul class="role-ticks">
+          <li>Upload or paste policies and student records</li>
+          <li>See the agent's label for each document</li>
+          <li>Test the live API with your documents</li>
+        </ul>
         <button type="button" class="btn primary" id="go-university">Continue as University →</button>
       </div>
       <div class="card role-card">
-        <div class="role-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#fff" stroke-width="1.8"/><path d="M5 19c1.4-3 4-4.5 7-4.5S17.6 16 19 19" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="role-head">
+          <div class="role-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#2f6bf2" stroke-width="1.8"/><path d="M5 19c1.4-3 4-4.5 7-4.5S17.6 16 19 19" stroke="#2f6bf2" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Student</h2>
         </div>
-        <h2>Student</h2>
         <p>Ask if you're eligible for a company and role.</p>
+        <ul class="role-ticks">
+          <li>Clear yes / no / need more info</li>
+          <li>Proof from official records</li>
+          <li>Only your own data</li>
+        </ul>
         <button type="button" class="btn primary" id="go-student">Continue as Student →</button>
+      </div>
+    </div>
+    <div class="landing-steps">
+      <div>
+        <div class="landing-step-title">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.5h7.2L19 8.3V20.5H7V3.5Z" stroke="#0b1b3f" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.2 3.5V8.3H19" stroke="#0b1b3f" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 12h5M9.5 15.5h5" stroke="#0b1b3f" stroke-width="1.8" stroke-linecap="round"/></svg>
+          1. Reads the policy
+        </div>
+        <div class="landing-step-sub">Finds the rules that apply</div>
+      </div>
+      <div>
+        <div class="landing-step-title">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6.5h11M8 12h11M8 17.5h11" stroke="#0b1b3f" stroke-width="1.8" stroke-linecap="round"/><path d="m4.2 6.5 1.2 1.2 2.2-2.4M4.2 12l1.2 1.2 2.2-2.4M4.2 17.5l1.2 1.2 2.2-2.4" stroke="#0b1b3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          2. Checks your records
+        </div>
+        <div class="landing-step-sub">One checker per rule</div>
+      </div>
+      <div>
+        <div class="landing-step-title">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 5 6.1v5.4c0 4.5 2.9 7.8 7 9.3 4.1-1.5 7-4.8 7-9.3V6.1L12 3.2Z" stroke="#0b1b3f" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.2" cy="11.2" r="2.6" stroke="#0b1b3f" stroke-width="1.8"/><path d="m13.2 13.2 2.2 2.2" stroke="#0b1b3f" stroke-width="1.8" stroke-linecap="round"/></svg>
+          3. Double-checks
+        </div>
+        <div class="landing-step-sub">A skeptic reviews the answer</div>
       </div>
     </div>
   </div>
@@ -1368,7 +1536,14 @@
           <div class="stu-history-empty" id="stu-history-empty" hidden></div>
         </div>
       </div>
-      <div id="stu-wait" hidden><span class="stu-wait-spin"></span>Checking your eligibility… usually 10–20 seconds</div>
+      <div id="stu-wait" hidden>
+        <div class="stu-wait-top"><span class="stu-wait-spin"></span>Checking your eligibility… usually 10–20 seconds</div>
+        <div class="stu-wait-steps">
+          <div class="stu-step waiting" data-step="1"><span class="stu-step-dot" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="m2.4 6.2 2.3 2.3 4.9-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Reading the official policy</span></div>
+          <div class="stu-step waiting" data-step="2"><span class="stu-step-dot" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="m2.4 6.2 2.3 2.3 4.9-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Checking your records</span></div>
+          <div class="stu-step waiting" data-step="3"><span class="stu-step-dot" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="m2.4 6.2 2.3 2.3 4.9-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Double-checking the answer</span></div>
+        </div>
+      </div>
       <div class="card" id="stu-result" hidden></div>
     </section>
     <section id="tab-api" role="tabpanel" hidden>
@@ -1646,8 +1821,7 @@
       resetStudentForm();
       stuResultOpen = false;
       stuResult.hidden = true;
-      const waitEl = document.getElementById("stu-wait");
-      if (waitEl) waitEl.hidden = true;
+      hideStuWait();
       showLanding();
     }
 
@@ -2349,12 +2523,48 @@
       stuLock.textContent = locked ? "🔒 locked" : "";
     }
 
+    let stuStepTimers = [];
+
+    function setStuStepState(step, state) {
+      if (!stuWait) return;
+      const row = stuWait.querySelector('.stu-step[data-step="' + step + '"]');
+      if (!row) return;
+      row.classList.remove("waiting", "active", "done");
+      row.classList.add(state);
+    }
+
+    function resetStuSteps() {
+      stuStepTimers.forEach(function (id) { clearTimeout(id); });
+      stuStepTimers = [];
+      setStuStepState(1, "waiting");
+      setStuStepState(2, "waiting");
+      setStuStepState(3, "waiting");
+    }
+
+    function hideStuWait() {
+      if (stuWait) stuWait.hidden = true;
+      resetStuSteps();
+    }
+
+    function startStuSteps() {
+      resetStuSteps();
+      setStuStepState(1, "active");
+      stuStepTimers.push(setTimeout(function () {
+        setStuStepState(1, "done");
+        setStuStepState(2, "active");
+      }, 3000));
+      stuStepTimers.push(setTimeout(function () {
+        setStuStepState(2, "done");
+        setStuStepState(3, "active");
+      }, 8000));
+    }
+
     function setStuCheckButton() {
       if (stuCheckTimer) {
         clearInterval(stuCheckTimer);
         stuCheckTimer = null;
       }
-      if (stuWait) stuWait.hidden = true;
+      hideStuWait();
       stuMode = "check";
       stuBtn.disabled = false;
       stuBtn.className = "btn primary";
@@ -2366,7 +2576,7 @@
         clearInterval(stuCheckTimer);
         stuCheckTimer = null;
       }
-      if (stuWait) stuWait.hidden = true;
+      hideStuWait();
       stuMode = "reset";
       stuBtn.disabled = false;
       stuBtn.className = "btn stu-ask-again";
@@ -2789,6 +2999,7 @@
         stuBtnLabel.textContent = "Checking… " + stuCheckSeconds + "s";
       }, 1000);
       if (stuWait) stuWait.hidden = false;
+      startStuSteps();
 
       function privacyFailed() {
         setStuError("Couldn't run the privacy check. Please try again.");
